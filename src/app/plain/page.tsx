@@ -1,0 +1,52 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { certificates, jobs, links, profile, projects } from "@/content/profile";
+import { skills } from "@/content/skills";
+
+export const metadata: Metadata = {
+  title: "Sneha Singh on one page",
+  description: "Projects, experience and skills, without the 3D desk.",
+};
+
+export default function Plain() {
+  return (
+    <main className="plain">
+      <Link className="label solid" href="/">Back to the desk</Link>
+      <h1>{profile.name}</h1>
+      <p className="lead">{profile.role}. I build full-stack AI products.</p>
+      <p className="row">
+        <a href={`mailto:${links.email}`}>{links.email}</a>
+        <a href={links.resume}>Résumé</a>
+        <a href={links.linkedin}>LinkedIn</a>
+        <a href={links.github}>GitHub</a>
+        <a href={links.leetcode}>LeetCode</a>
+      </p>
+
+      <h2>Things I built</h2>
+      {projects.map((p) => (
+        <article key={p.id}>
+          <h3>{p.name}</h3>
+          <p>{p.summary}</p>
+          <p className="row">
+            <span>{p.stack.join(", ")}</span>
+            <a href={p.live}>Live</a>
+            {p.code && <a href={p.code}>Code</a>}
+          </p>
+        </article>
+      ))}
+
+      <h2>Where I&apos;ve been</h2>
+      {jobs.map((j) => (
+        <article key={j.place}>
+          <h3>{j.title}, {j.place}</h3>
+          <p><b>{j.when}.</b> {j.what}</p>
+        </article>
+      ))}
+
+      <h2>What I work with</h2>
+      <p>{skills.map((s) => s.name).join(", ")}</p>
+      <h2>Certificates</h2>
+      <p>{certificates.join(", ")}</p>
+    </main>
+  );
+}
