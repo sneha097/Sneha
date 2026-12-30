@@ -2,8 +2,9 @@
 import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
 import * as THREE from "three";
-import { live } from "@/lib/live";
-import { clamp, damp } from "@/lib/motion";
+import { DANCE, live } from "@/lib/live";
+import { clamp, damp, ramp } from "@/lib/motion";
+import { useWorld } from "@/lib/store";
 import { lathe } from "./shapes";
 import { pose } from "./walk";
 
@@ -23,7 +24,7 @@ export function Sneha() {
   const lids = useRef<THREE.Group>(null);
   const legs = useRef<(THREE.Group | null)[]>([]);
   const arms = useRef<(THREE.Group | null)[]>([]);
-  const state = useRef({ stride: 0, speed: 0, face: Math.PI / 2, blink: 3 });
+  const state = useRef({ stride: 0, speed: 0, face: Math.PI / 2, blink: 3, act: 0, age: 99 });
   const skirt = useMemo(() => lathe([[0, 0.175], [0.098, 0.175], [0.116, 0.1], [0.148, -0.03], [0.15, -0.045], [0.135, -0.045], [0, -0.02]], 40), []);
 
   useFrame(({ clock }, delta) => {
@@ -31,13 +32,33 @@ export function Sneha() {
     const t = clock.elapsedTime;
     const s = state.current;
     const p = pose();
+    // Tricks sit on top of the walk, so she can do them anywhere on the desk.
+    const { act, talking } = useWorld.getState();
+    if (act && act.id !== s.act) {
+      s.act = act.id;
+      s.age = 0;
+    }
+    s.age += dt;
+    const length = act ? { wave: 2.2, jump: 1.5, dance: DANCE }[act.move] : 0;
+    const on = act && s.age < length ? ramp(s.age, 0, 0.25) * (1 - ramp(s.age, length - 0.35, length)) : 0;
+    const dance = act?.move === "dance" ? on : 0;
+    const jump = act?.move === "jump" ? on : 0;
+    live.dance = act?.move === "dance" ? s.age : 99;
+    // Both landings of a jump send a ring through the keys.
+    live.thump = act?.move === "jump" && s.age >= 0.75 ? s.age - (s.age >= 1.5 ? 1.5 : 0.75) : 99;
+    const up = Math.max(dance, jump);
+    p.y += p.sit * up * 0.27;
+    p.sit *= 1 - up;
+    const beat = s.age * 9;
+    const height = jump * Math.abs(Math.sin((s.age / 1.5) * Math.PI * 2)) * 0.95 + dance * Math.abs(Math.sin(beat)) * 0.13;
     const g = root.current!;
     const dx = p.x - g.position.x;
-    const dy = p.y - g.position.y;
+    const dy = p.y + height - g.position.y;
     const dz = p.z - g.position.z;
     const moved = Math.min(0.5, Math.hypot(dx, dz));
     g.position.set(p.x, p.y, p.z);
     live.sneha.copy(g.position);
+    g.position.y += height;
 
     s.speed = damp(s.speed, clamp(moved / Math.max(dt, 0.001)), 12, dt);
     s.stride += Math.min(moved * 7.5, 0.55);
@@ -47,14 +68,19 @@ export function Sneha() {
     const heading = p.face ?? (moved > 0.0015 ? Math.atan2(dx, dz) : s.face);
     const turn = Math.atan2(Math.sin(heading - s.face), Math.cos(heading - s.face));
     s.face += turn * (1 - Math.exp(-11 * dt));
-    g.rotation.y = s.face;
+    g.rotation.y = s.face + dance * (Math.sin(beat * 0.5) * 0.5 + ramp(s.age, 2.2, 3) * Math.PI * 2);
+    g.rotation.z = dance * Math.sin(beat) * 0.1;
 
     const kick = Math.sin(t * 2.4) * 0.16 * p.sit;
     legs.current[0]!.rotation.x = swing - p.sit * 1.35 + kick - air * 0.5 * (1 - p.sit);
     legs.current[1]!.rotation.x = -swing - p.sit * 1.35 - kick + air * 0.3 * (1 - p.sit);
-    const lifted = p.wave * (2.45 + Math.sin(t * 9) * 0.24);
-    arms.current[0]!.rotation.set(-swing * 0.8, 0, -0.16 - air * 1.1);
-    arms.current[1]!.rotation.set(swing * 0.8, 0, 0.16 + Math.max(lifted, air * 1.1));
+    const wave = Math.max(p.wave, act?.move === "wave" ? on : 0);
+    const lifted = wave * (2.45 + Math.sin(t * 9) * 0.24);
+    const hands = talking && !dance ? 0.5 + Math.sin(t * 7) * 0.3 : 0;
+    const left = dance * (1.5 + Math.sin(beat) * 1.1);
+    const right = dance * (1.5 - Math.sin(beat) * 1.1);
+    arms.current[0]!.rotation.set(-swing * 0.8 - hands, 0, -0.16 - Math.max(left, air * 1.1 * (1 - dance)));
+    arms.current[1]!.rotation.set(swing * 0.8, 0, 0.16 + Math.max(lifted * (1 - dance), right, air * 1.1 * (1 - dance)));
 
     body.current!.position.y = Math.abs(Math.cos(s.stride)) * 0.022 * s.speed + Math.sin(t * 2.2) * 0.004;
     body.current!.rotation.x = s.speed * 0.08 * (1 - p.sit);
@@ -64,7 +90,7 @@ export function Sneha() {
     const curious = s.speed < 0.15 && live.cursorAge < 3;
     const look = curious ? clamp((live.cursor.x - g.position.x) * 0.12, -0.6, 0.6) : 0;
     head.current!.rotation.y = damp(head.current!.rotation.y, look, 5, dt);
-    head.current!.rotation.x = damp(head.current!.rotation.x, p.sit * -0.04, 5, dt);
+    head.current!.rotation.x = damp(head.current!.rotation.x, p.sit * -0.04 + (talking ? Math.sin(t * 6) * 0.07 : 0), 9, dt);
     s.blink -= dt;
     lids.current!.scale.y = s.blink < 0.12 ? 0.12 : 1;
     if (s.blink < 0) s.blink = 2 + Math.random() * 3;

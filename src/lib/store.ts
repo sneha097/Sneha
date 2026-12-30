@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { firstNote } from "@/content/lifeos";
+import type { LightName, Move } from "./actions";
 
 type State = {
   /** the 3D world has drawn its first frame */
@@ -14,7 +15,14 @@ type State = {
   touring: boolean;
   /** where hands-free mode should stop, in screens. Empty means the end */
   tourEnd: number | null;
-  headache: number;
+  /** which line of the headline is showing */
+  line: number;
+  /** the light on the desk. Empty means the visitor's own time of day */
+  light: LightName | null;
+  /** the last thing Sneha was asked to do */
+  act: { move: Move; id: number } | null;
+  /** Sneh-AI is answering, so Sneha talks with her hands */
+  talking: boolean;
   /** the note travelling through LIFE OS, and the stop it has reached (-1 is outside) */
   note: string;
   station: number;
@@ -30,7 +38,10 @@ export const useWorld = create<State>((set) => ({
   skill: 0,
   touring: false,
   tourEnd: null,
-  headache: 0,
+  line: 0,
+  light: null,
+  act: null,
+  talking: false,
   note: firstNote,
   station: -1,
   set,

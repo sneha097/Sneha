@@ -2,7 +2,7 @@
 import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
 import * as THREE from "three";
-import { live } from "@/lib/live";
+import { DANCE, live } from "@/lib/live";
 import { clamp, spring, type Spring } from "@/lib/motion";
 import { colors, textOn, wordTexture } from "./paint";
 import { keycap } from "./shapes";
@@ -45,12 +45,17 @@ export function NameKeys() {
         if (live.film < 90) s.v = -5.5;
       }
       const played = live.film > FILM_END && live.cursorAge < 1.5 && live.cursor.z < 0.2 && Math.abs(live.cursor.x - k.x) < 0.72;
-      const y = spring(s, landed ? (played ? -0.3 : 0) : -SUNK, step);
+      const y = spring(s, landed ? (played ? -0.3 : live.dance < DANCE ? -Math.max(0, Math.sin(live.dance * 9 - i * 1.25)) * 0.34 : 0) : -SUNK, step);
       nameDip[i] = -y;
       keys.current[i]!.position.y = y;
       const lit = landed ? clamp((live.film - LANDINGS[i]) / 0.28) : 0;
       parts[i].cap.color.lerpColors(parts[i].dull, parts[i].full, lit);
       parts[i].word.opacity = lit;
+      // Backlit at night, like a proper keyboard.
+      parts[i].cap.emissive.copy(parts[i].full);
+      parts[i].cap.emissiveIntensity = live.night * lit * 0.42;
+      parts[i].word.emissive.copy(parts[i].word.color);
+      parts[i].word.emissiveIntensity = live.night * 0.7;
     });
   });
 

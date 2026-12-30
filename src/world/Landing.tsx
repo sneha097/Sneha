@@ -10,11 +10,11 @@ import { LANDINGS } from "./layout";
 import { noteTexture } from "./paint";
 import { seeded } from "./shapes";
 
-const EVERY = 3.6; // seconds per headache
-const list = profile.headaches;
+const EVERY = 3.6; // seconds per line
+const list = profile.lines;
 
-/** Sticky notes that slap onto the chai glass, one for every headache in the headline. */
-export function Headaches() {
+/** Sticky notes that slap onto the chai glass, one for every line of the headline. */
+export function StickyNotes() {
   const cards = useRef<(THREE.Mesh | null)[]>([]);
   const maps = useMemo(() => list.map((h, i) => noteTexture(h.note, 1.7, 1.7, ["#ffe36a", "#ffb56b", "#a9dccb", "#ffe36a"][i % 4], 0.17)), []);
   const clock = useRef(0);
@@ -25,7 +25,7 @@ export function Headaches() {
     const turn = Math.floor(clock.current / EVERY);
     const t = clock.current - turn * EVERY;
     const now = turn % list.length;
-    if (useWorld.getState().headache !== now) useWorld.getState().set({ headache: now });
+    if (useWorld.getState().line !== now) useWorld.getState().set({ line: now });
     cards.current.forEach((m, i) => {
       if (!m) return;
       const old = (now + list.length - 1) % list.length;

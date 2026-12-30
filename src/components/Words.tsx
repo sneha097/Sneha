@@ -10,15 +10,15 @@ const lifeOs = projects[0];
 
 /** The words on the desk. They change by themselves as the walk goes on. */
 export function Words() {
-  const { chapter, opened, leaving, skill, headache, station } = useWorld();
+  const { chapter, opened, leaving, skill, line, station } = useWorld();
   const now = skills[skill];
   const stop = stations[Math.max(0, station)];
   return (
     <>
       <div className="words hello" data-on={opened && !leaving} aria-hidden={chapter !== HELLO}>
         <p className="headline">
-          <span key={headache}>{profile.headaches[headache].ask}</span>
-          <b>{profile.answer}</b>
+          <span>{profile.greeting}</span>
+          <b key={line}>{profile.lines[line].say}</b>
         </p>
         <p>{profile.intro}</p>
       </div>

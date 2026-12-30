@@ -16,7 +16,8 @@ Open http://localhost:3000
 | `src/content` | My facts: projects, jobs, skills. Start here to change words |
 | `src/world` | The 3D desk: light, keys, chai, me, and the camera |
 | `src/components` | Everything written on top of the desk, and Sneh-AI |
-| `src/lib` | Scroll, motion, state and the question matcher |
+| `src/lib` | Scroll, motion, state, the question matcher and what Sneh-AI may do |
+| `src/server` | The AI's brief, the Gemini call and the question limits |
 
 ## Inside LIFE OS
 
@@ -31,3 +32,13 @@ Scroll through the keyhole, or type your own note once you're in. `src/lib/almir
 - The desk and the inside of the almirah are never drawn together
 - Sixty drawers inside the almirah are one draw call
 - Sneh-AI answers known questions in the browser, with no network call
+
+## How Sneh-AI thinks
+
+1. Plain orders ("make it night", "dance") run in the browser
+2. Questions it fully understands are answered from `src/content`, also in the browser
+3. The rest go to `/api/ask`, which streams an answer from Gemini
+
+The model can also move the desk. It writes actions on its first line, and only the ones listed in `src/lib/actions.ts` do anything. The key stays on the server, questions are limited per visitor and per day, and if the AI is slow or down the browser answers instead.
+
+Copy `.env.example` to `.env.local` and add `GEMINI_API_KEY` to switch it on.

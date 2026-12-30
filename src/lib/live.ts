@@ -1,5 +1,8 @@
 import { Vector3 } from "three";
 
+/** how long a dance lasts, in seconds */
+export const DANCE = 5.2;
+
 /**
  * Values that change every frame. They live in a plain object, not in React
  * state, so moving things never causes a re-render.
@@ -17,8 +20,11 @@ export const live = {
   inside: false,
   /** how far along the line the note is, 0 to 5 */
   station: 0,
-  /** which headache the landing page is showing */
-  headache: 0,
+  /** 0 by day, 1 at night */
+  night: 0,
+  /** seconds since Sneha began her last trick, and since she last landed hard */
+  dance: 99,
+  thump: 99,
   /** where the cursor touches the desk, and how recently it moved */
   cursor: new Vector3(0, 0, 999),
   cursorAge: 99,

@@ -7,7 +7,7 @@ import { useWorld } from "@/lib/store";
 import { Almirah } from "./Almirah";
 import { Desk } from "./Desk";
 import { KeyCity } from "./KeyCity";
-import { Dust, Headaches } from "./Landing";
+import { Dust, StickyNotes } from "./Landing";
 import { Light } from "./Light";
 import { NameKeys } from "./NameKeys";
 import { FILM_END } from "./layout";
@@ -78,7 +78,7 @@ function Scene({ shadows }: { shadows: number }) {
         <KeyCity />
         <NameKeys />
         <Runway />
-        <Headaches />
+        <StickyNotes />
         <Almirah />
       </Room>
       <Room when={(inside) => inside}>

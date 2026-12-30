@@ -2,14 +2,25 @@
 import { useFrame, useThree } from "@react-three/fiber";
 import { useLayoutEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
+import type { LightName } from "@/lib/actions";
 import { live } from "@/lib/live";
+import { mix } from "@/lib/motion";
+import { useWorld } from "@/lib/store";
 import { ROOM } from "./layout";
 
-/** The desk is lit by the visitor's own time of day. */
-function daylight(hour = new Date().getHours()) {
-  if (hour >= 5 && hour < 11) return { low: "#ffd9ac", high: "#7fc0de", sun: "#ffd29c", dir: [-0.95, 0.75, 0.62] };
-  if (hour >= 11 && hour < 16) return { low: "#fbe8c8", high: "#62afd9", sun: "#ffedcf", dir: [-0.6, 1, 0.6] };
-  return { low: "#ffbe86", high: "#86a6cc", sun: "#ffbb78", dir: [0.95, 0.66, 0.6] };
+type Sky = { low: string; high: string; sun: string; dir: [number, number, number]; power: number; fill: number; glow: number; night: number };
+const day = { power: 3.4, fill: 0.75, glow: 0.5, night: 0 };
+const skies: Record<LightName, Sky> = {
+  morning: { ...day, low: "#ffd9ac", high: "#7fc0de", sun: "#ffd29c", dir: [-0.95, 0.75, 0.62] },
+  afternoon: { ...day, low: "#fbe8c8", high: "#62afd9", sun: "#ffedcf", dir: [-0.6, 1, 0.6] },
+  evening: { ...day, low: "#ffbe86", high: "#86a6cc", sun: "#ffbb78", dir: [0.95, 0.66, 0.6] },
+  night: { low: "#2b3a63", high: "#0a1029", sun: "#9fb8ff", dir: [0.7, 0.9, 0.5], power: 0.8, fill: 0.28, glow: 0.13, night: 1 },
+};
+
+/** The desk is lit by the visitor's own time of day, until they ask for another. */
+function daylight(hour = new Date().getHours()): LightName {
+  if (hour >= 5 && hour < 11) return "morning";
+  return hour >= 11 && hour < 16 ? "afternoon" : "evening";
 }
 
 const sky = {
@@ -46,18 +57,24 @@ function studio(renderer: THREE.WebGLRenderer) {
 
 export function Light({ shadows }: { shadows: number }) {
   const { scene, gl } = useThree();
-  const day = useMemo(() => daylight(), []);
+  const start = useMemo(() => daylight(), []);
+  const first = skies[start];
+  const now = useRef({ ...first, dir: [...first.dir] });
+  const tint = useMemo(() => new THREE.Color(), []);
+  const fill = useRef<THREE.HemisphereLight>(null);
+  const lamp = useRef<THREE.PointLight>(null);
+  const fog = useRef<THREE.Fog>(null);
   const dome = useRef<THREE.Mesh>(null);
   const sun = useRef<THREE.DirectionalLight>(null);
   const uniforms = useMemo(
-    () => ({ low: { value: new THREE.Color(day.low) }, high: { value: new THREE.Color(day.high) } }),
-    [day],
+    () => ({ low: { value: new THREE.Color(first.low) }, high: { value: new THREE.Color(first.high) } }),
+    [first],
   );
 
   useLayoutEffect(() => {
     const map = studio(gl);
     scene.environment = map;
-    scene.environmentIntensity = 0.5;
+    scene.environmentIntensity = now.current.glow;
     scene.add(sun.current!.target);
     return () => {
       scene.environment = null;
@@ -65,28 +82,49 @@ export function Light({ shadows }: { shadows: number }) {
     };
   }, [gl, scene]);
 
-  useFrame(({ camera }) => {
+  useFrame(({ camera }, dt) => {
     dome.current!.position.copy(camera.position);
     const s = sun.current!;
+    const n = now.current;
+    const want = skies[useWorld.getState().light ?? start];
+    const k = 1 - Math.exp(-2.6 * Math.min(dt, 0.05));
+    for (let i = 0; i < 3; i++) n.dir[i] = mix(n.dir[i], want.dir[i], k);
+    n.power = mix(n.power, want.power, k);
+    n.fill = mix(n.fill, want.fill, k);
+    n.glow = mix(n.glow, want.glow, k);
+    n.night = live.night = mix(n.night, want.night, k);
+    uniforms.low.value.lerp(tint.set(want.low), k);
+    uniforms.high.value.lerp(tint.set(want.high), k);
+    fog.current!.color.copy(uniforms.low.value);
+    s.color.lerp(tint.set(want.sun), k);
+    // Inside the almirah the shop lights stay on.
+    const lit = live.inside ? day : n;
+    s.intensity = lit.power;
+    fill.current!.intensity = lit.fill;
+    scene.environmentIntensity = lit.glow;
+    // At night a small warm lamp walks along with her.
+    lamp.current!.position.set(live.sneha.x + 0.9, live.sneha.y + 2.1, live.sneha.z + 1.7);
+    lamp.current!.intensity = lit.night * 16;
     // Snap the shadow box to a grid so shadow edges don't shimmer while walking.
     const x = Math.round(Math.max(0, live.sneha.x) * 2) / 2;
     const z = live.inside ? ROOM.z - 0.8 : -0.8;
     s.target.position.set(x, 1, z);
-    s.position.set(x + day.dir[0] * 20, 1 + day.dir[1] * 20, z + day.dir[2] * 20);
+    s.position.set(x + n.dir[0] * 20, 1 + n.dir[1] * 20, z + n.dir[2] * 20);
   });
 
   return (
     <>
-      <fog attach="fog" args={[day.low, 20, 66]} />
+      <fog ref={fog} attach="fog" args={[first.low, 20, 66]} />
       <mesh ref={dome} frustumCulled={false}>
         <sphereGeometry args={[120, 32, 24]} />
         <shaderMaterial {...sky} uniforms={uniforms} side={THREE.BackSide} depthWrite={false} fog={false} />
       </mesh>
-      <hemisphereLight args={["#bfdcf0", "#9a5a2c", 0.75]} />
+      <pointLight ref={lamp} color="#ffb765" intensity={0} distance={11} decay={1.7} />
+      <hemisphereLight ref={fill} args={["#bfdcf0", "#9a5a2c", 0.75]} />
       <directionalLight
         ref={sun}
-        color={day.sun}
-        intensity={3.4}
+        color={first.sun}
+        intensity={first.power}
         castShadow
         shadow-mapSize={[shadows, shadows]}
         shadow-bias={-0.0005}

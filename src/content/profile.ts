@@ -12,17 +12,17 @@ export const profile = {
   name: "Sneha Singh",
   role: "System Engineer at Infosys, Pune",
   /** what search engines and screen readers get */
-  headline: "I'm Sneha. I turn everyday headaches into software.",
-  /** what the landing page says, one after another. `note` is stuck on the chai glass */
-  headaches: [
-    { ask: "Lost the wifi password again?", note: "wifi password??" },
-    { ask: "Forgot where you parked?", note: "parked at... B2? B3?" },
-    { ask: "Rahul still owes you 500?", note: "Rahul ko 500 diye" },
-    { ask: "Is that chatbot making things up?", note: "ask the bot. then check." },
+  headline: "Hi, I'm Sneha, a software engineer in Pune.",
+  /** the landing page. The greeting stays, the second line changes, and `note` lands on the chai glass */
+  greeting: "Hi, I'm Sneha.",
+  lines: [
+    { say: "I write the code.", note: "write it" },
+    { say: "Then I try to break it.", note: "break it" },
+    { say: "Then I fix it properly.", note: "fix it" },
+    { say: "Then there's chai.", note: "chai o'clock" },
   ],
-  answer: "I built something for that.",
   intro:
-    "I'm Sneha, a software engineer in Pune. I notice small, annoying problems and build the whole fix, from the database to the last button.",
+    "I'm a software engineer in Pune, and I like building the whole thing, from the database to the last button. On this desk, I'm two centimetres tall.",
 } as const;
 
 export type Project = {
