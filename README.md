@@ -52,7 +52,7 @@ Scroll through the keyhole, or type your own note once you're in. `src/lib/almir
 2. Questions it fully understands are answered from `src/content`, also in the browser
 3. The rest go to `/api/ask`, which streams an answer from Gemini
 
-The model can also move the desk. It writes actions on its first line, and only the ones listed in `src/lib/actions.ts` do anything. The key stays on the server, questions are limited per visitor and per day, and if the AI is slow or down the browser answers instead.
+The model can also move the desk. It writes actions on its first line, and only the ones listed in `src/lib/actions.ts` do anything. Any email address it writes is replaced with the real one before a visitor sees it. The key stays on the server, questions are limited per visitor and per day, and if the AI is slow or down the browser answers instead.
 
 Copy `.env.example` to `.env.local` and add `GEMINI_API_KEY` to switch it on.
 

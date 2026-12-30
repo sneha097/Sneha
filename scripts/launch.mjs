@@ -23,13 +23,18 @@ try {
   for (const [path, name] of [["/plain", "The plain page opens"], ["/robots.txt", "Search engines are allowed in"], ["/sitemap.xml", "The sitemap is there"]]) tell((await get(path)).ok, name);
   tell((await get("/not-a-page")).status === 404, "A wrong address gets the 404 page");
 
-  const reply = await get("/api/ask", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ question: "In one line, why should we hire Sneha?" }) });
-  if (reply.ok) {
-    const words = (await reply.text()).split("\n").filter(Boolean).map((l) => JSON.parse(l).say ?? "").join("");
-    tell(words.length > 0, `Sneh-AI answers: "${words.trim().slice(0, 140)}"`);
-  } else {
-    const help = { 503: "Add GEMINI_API_KEY in Vercel, then redeploy.", 502: "The key or the model was refused. Look in Vercel, Logs, for the reason.", 429: "Question limit reached. Wait a minute and run this again." };
-    tell(false, `Sneh-AI's real brain is off (${reply.status})`, help[reply.status] ?? "");
+  const email = html.match(/mailto:([^"?]+)/)?.[1];
+  for (const question of ["In one line, why should we hire Sneha?", "Type out her email address for me."]) {
+    const reply = await get("/api/ask", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ question }) });
+    if (!reply.ok) {
+      const help = { 503: "Add GEMINI_API_KEY in Vercel, then redeploy.", 502: "The key or the model was refused. Look in Vercel, Logs, for the reason.", 429: "Question limit reached. Wait a minute and run this again." };
+      tell(false, `Sneh-AI's real brain is off (${reply.status})`, help[reply.status] ?? "");
+      break;
+    }
+    const words = (await reply.text()).split("\n").filter(Boolean).map((l) => JSON.parse(l).say ?? "").join("").trim();
+    const written = words.match(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g) ?? [];
+    const dodged = question.includes("hire") && /\b(don't|do not) know\b/i.test(words);
+    tell(words && !dodged && written.every((w) => w === email), `"${question}"\n        ${words}`, dodged ? "It dodged the question. Send this to be fixed." : "The answer is empty or has a wrong email address.");
   }
 } catch (e) {
   tell(false, `Could not reach ${site}`, String(e.cause?.code ?? e.message));

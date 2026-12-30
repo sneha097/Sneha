@@ -1,5 +1,6 @@
 import { readActions, type Action } from "@/lib/actions";
 import type { Turn } from "@/lib/chat";
+import { links } from "@/content/profile";
 import { brief } from "./brief";
 
 /** Asks Gemini and yields its words as they arrive. The key never leaves the server. */
@@ -58,4 +59,26 @@ export async function* split(words: AsyncIterable<string>): AsyncGenerator<Piece
     }
   }
   if (head) yield head.toLowerCase().startsWith("do:") ? { do: readActions(head.slice(3)) } : { say: head };
+}
+
+const address = /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g;
+
+/**
+ * Models sometimes misspell an address, and one wrong letter loses a job offer.
+ * Whatever address the model writes, visitors see the real one. Words are held
+ * back until they are complete, so an address can't slip through in two halves.
+ */
+export async function* proofread(pieces: AsyncIterable<Piece>): AsyncGenerator<Piece> {
+  let held = "";
+  for await (const p of pieces) {
+    if ("do" in p) {
+      yield p;
+      continue;
+    }
+    held += p.say;
+    const end = held.search(/\S*$/);
+    if (end > 0) yield { say: held.slice(0, end).replace(address, links.email) };
+    held = held.slice(end);
+  }
+  if (held) yield { say: held.replace(address, links.email) };
 }

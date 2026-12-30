@@ -1,5 +1,5 @@
 import type { Turn } from "@/lib/chat";
-import { gemini, split } from "@/server/gemini";
+import { gemini, proofread, split } from "@/server/gemini";
 import { allowed } from "@/server/limit";
 
 export const maxDuration = 20;
@@ -31,7 +31,7 @@ export async function POST(req: Request) {
   const address = req.headers.get("x-forwarded-for")?.split(",")[0].trim() || "local";
   if (!(await allowed(address))) return no(429, "Too many questions.");
 
-  const pieces = split(gemini(question, history, AbortSignal.any([req.signal, AbortSignal.timeout(18000)])));
+  const pieces = proofread(split(gemini(question, history, AbortSignal.any([req.signal, AbortSignal.timeout(18000)]))));
   try {
     // Wait for the first piece, so a failure can still be a proper error.
     const first = await pieces.next();
