@@ -16,7 +16,14 @@ const SANS = '"Anek Latin Variable", Arial, sans-serif';
 /** progress through a chapter: 0 before it, 1 after it */
 const through = (c: number) => (live.chapter < c ? 0 : live.chapter > c ? 1 : live.local);
 
-/** Only drawn while the camera is near, however long the desk gets. */
+/** Only drawn while the camera is somewhere between two points on the desk. */
+export function Near({ from, to, children }: { from: number; to: number; children: React.ReactNode }) {
+  const group = useRef<THREE.Group>(null);
+  useFrame(({ camera }) => void (group.current!.visible = camera.position.x > from && camera.position.x < to));
+  return <group ref={group}>{children}</group>;
+}
+
+/** The same, for one object with its shadow on the wood. */
 function Zone({ x, reach = 17, floor, children }: { x: number; reach?: number; floor: [number, number]; children: React.ReactNode }) {
   const group = useRef<THREE.Group>(null);
   const shade = useMemo(blobTexture, []);

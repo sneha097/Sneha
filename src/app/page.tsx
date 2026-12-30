@@ -6,6 +6,8 @@ import { Words } from "@/components/Words";
 import { chapters } from "@/content/chapters";
 import { profile } from "@/content/profile";
 
+export const metadata = { alternates: { canonical: "/" } };
+
 export default function Home() {
   return (
     <>

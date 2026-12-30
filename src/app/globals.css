@@ -1,8 +1,12 @@
+@font-face { font-family: "Anek Latin Variable"; src: url(/fonts/anek-latin.woff2) format("woff2"); font-weight: 100 800; font-stretch: 75% 125%; font-display: swap; }
+@font-face { font-family: Kalam; src: url(/fonts/kalam.woff2) format("woff2"); font-weight: 700; font-display: swap; }
+/* the stand-in while the real font loads, matched in size so nothing jumps */
+@font-face { font-family: "Anek Stand-in"; src: local("Arial"), local("Roboto"); size-adjust: 94%; }
 :root {
   --ink: #1d2430;
   --paper: #fffdf6;
   --red: #c8371b;
-  --font: "Anek Latin Variable", "Anek Latin", system-ui, sans-serif;
+  --font: "Anek Latin Variable", "Anek Stand-in", system-ui, sans-serif;
 }
 *, *::before, *::after { box-sizing: border-box; }
 html { scrollbar-width: none; }

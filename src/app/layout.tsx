@@ -1,15 +1,13 @@
 import type { Metadata, Viewport } from "next";
-import "@fontsource-variable/anek-latin/standard.css";
-import "@fontsource/kalam/latin-700.css";
 import "./globals.css";
-import { links, profile } from "@/content/profile";
+import { certificates, links, profile, studies } from "@/content/profile";
+import { site } from "@/lib/site";
 
-const site = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 
 export const metadata: Metadata = {
   metadataBase: new URL(site),
   title: "Sneha Singh, software engineer",
-  description: "Walk across Sneha's desk. She's two centimetres tall, and everything on it is something she built.",
+  description: "Software engineer in Pune. Walk across her desk to see her skills, experience, education and projects.",
   openGraph: { type: "website", siteName: profile.name },
   twitter: { card: "summary_large_image" },
 };
@@ -23,12 +21,17 @@ const person = {
   jobTitle: "System Engineer",
   worksFor: { "@type": "Organization", name: "Infosys" },
   url: site,
+  alumniOf: studies[2].place,
+  hasCredential: certificates,
   sameAs: [links.github, links.linkedin, links.leetcode],
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
+      <head>
+        <link rel="preload" href="/fonts/anek-latin.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+      </head>
       <body>
         {children}
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(person) }} />

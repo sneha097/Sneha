@@ -20,6 +20,8 @@ export const live = {
   inside: false,
   /** how far along the line the note is, 0 to 5 */
   station: 0,
+  /** nobody has touched anything for a while */
+  idle: false,
   /** 0 by day, 1 at night */
   night: 0,
   /** seconds since Sneha began her last trick, and since she last landed hard */

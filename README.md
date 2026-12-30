@@ -33,6 +33,11 @@ Scroll through the keyhole, or type your own note once you're in. `src/lib/almir
 
 ## How it stays fast
 
+- Only what's near the camera is drawn. The rest of the desk is skipped
+- On a phone, shadows are redrawn every second frame, and nobody can tell
+- If the frame rate drops, sharpness goes first, then shadow updates
+- After 12 quiet seconds it draws half the frames, to save battery. In a hidden tab it stops
+- If a phone takes the graphics away, a picture of the desk covers while it restarts
 - Per-frame values live in a plain object, so moving things never re-renders React
 - 192 background keys are drawn in four calls with instancing
 - The 3D code loads after the page is readable
@@ -50,3 +55,11 @@ Scroll through the keyhole, or type your own note once you're in. `src/lib/almir
 The model can also move the desk. It writes actions on its first line, and only the ones listed in `src/lib/actions.ts` do anything. The key stays on the server, questions are limited per visitor and per day, and if the AI is slow or down the browser answers instead.
 
 Copy `.env.example` to `.env.local` and add `GEMINI_API_KEY` to switch it on.
+
+## Going live
+
+```
+npm run launch https://your-site.vercel.app
+```
+
+It checks the page, the security headers, the share picture, the 404 page and that Sneh-AI really answers.

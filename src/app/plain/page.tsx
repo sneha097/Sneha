@@ -5,6 +5,7 @@ import { skills } from "@/content/skills";
 
 export const metadata: Metadata = {
   title: "Sneha Singh on one page",
+  alternates: { canonical: "/plain" },
   description: "Projects, experience and skills, without the 3D desk.",
 };
 

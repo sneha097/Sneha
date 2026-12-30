@@ -6,6 +6,7 @@ import { live } from "@/lib/live";
 import { blobTexture, canvasTexture, colors } from "./paint";
 import { lathe, ribbed, seeded } from "./shapes";
 import { BOARD } from "./layout";
+import { Near } from "./Things";
 
 function Wood() {
   const map = useLoader(THREE.TextureLoader, "/textures/wood.webp");
@@ -205,9 +206,11 @@ export function Desk() {
     <>
       <Wood />
       <Shadows />
-      <Books />
       <Library />
-      <Chai />
+      <Near from={-99} to={26}>
+        <Books />
+        <Chai />
+      </Near>
     </>
   );
 }
