@@ -1,4 +1,4 @@
-import { chapters, HELLO, KEYS, LIFE, NEXT } from "@/content/chapters";
+import { chapters } from "@/content/chapters";
 import { links, projects } from "@/content/profile";
 import { skills } from "@/content/skills";
 
@@ -15,7 +15,7 @@ export type Action =
   | { sneha: Move }
   | { open: string };
 
-export const places: Record<string, number> = { name: HELLO, skills: KEYS, lifeos: LIFE, contact: NEXT };
+export const places: Record<string, number> = Object.fromEntries(chapters.map((c, i) => [c.id, i]));
 
 export const doors: Record<string, { label: string; href: string }> = {
   ...Object.fromEntries(projects.map((p) => [p.id, { label: `Open ${p.name}`, href: p.live }])),

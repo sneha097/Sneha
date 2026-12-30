@@ -15,6 +15,7 @@ import { fontReady } from "./paint";
 import { Rig } from "./Rig";
 import { Runway } from "./Runway";
 import { Sneha } from "./Sneha";
+import { Things } from "./Things";
 import { Workshop } from "./Workshop";
 
 let font: Promise<unknown> | undefined;
@@ -80,6 +81,7 @@ function Scene({ shadows }: { shadows: number }) {
         <Runway />
         <StickyNotes />
         <Almirah />
+        <Things />
       </Room>
       <Room when={(inside) => inside}>
         <Workshop />

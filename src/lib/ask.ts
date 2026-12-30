@@ -1,6 +1,6 @@
-import { certificates, jobs, links, projects } from "@/content/profile";
+import { certificates, jobs, links, projects, studies } from "@/content/profile";
 import { skills } from "@/content/skills";
-import { HELLO, KEYS, LIFE, NEXT } from "@/content/chapters";
+import { chapters, CONTACT, HELLO, KEYS, PROJECTS, STUDY, WORK } from "@/content/chapters";
 
 export type Reply = { text: string; chapter?: number; skill?: number; link?: { label: string; href: string } };
 type Entry = Reply & { words: string };
@@ -14,22 +14,23 @@ const entries: Entry[] = [
     words: `${p.name} ${p.id} ${p.stack.join(" ")} ${p.summary} project app`,
     text: `${p.name}: ${p.summary}`,
     link: { label: `Open ${p.name}`, href: p.live },
-    chapter: p.id === "life-os" ? LIFE : undefined,
+    chapter: chapters.findIndex((c) => c.id === p.id),
   })),
   {
     words: "project projects build built made make portfolio products apps best",
     text: `Her two newest are LIFE OS, an almirah for your whole life, and PromptProof, which checks if a chatbot is telling the truth. Before those: WASRUK and Diva.`,
-    link: { label: "Open LIFE OS", href: projects[0].live },
+    chapter: PROJECTS,
   },
   {
     words: "job work works working company infosys experience role current office profession",
     text: `She is a ${jobs[0].title} at ${jobs[0].place}. ${jobs[0].what}`,
+    chapter: WORK,
   },
-  { words: "intern internship lenstrack noida", text: `${jobs[1].title} at ${jobs[1].place}. ${jobs[1].what}` },
-  { words: "college degree study studied education kiet btech graduate cgpa", text: `${jobs[2].title} at ${jobs[2].place}, ${jobs[2].when}. ${jobs[2].what}` },
+  { words: "intern internship lenstrack noida", text: `${jobs[1].title} at ${jobs[1].place}. ${jobs[1].what}`, chapter: WORK },
+  { words: "college degree study studied education kiet btech graduate cgpa school marks qualification", text: `${studies[2].title} at ${studies[2].place}, ${studies[2].when}. ${studies[2].score}.`, chapter: STUDY },
   { words: "certificate certified certification aws wipro", text: `She holds two: ${certificates.join(" and ")}.` },
   { words: "skill skills stack tech technology technologies language languages tools", text: "Watch her run. Every key she steps on is something she has used in real work.", chapter: KEYS },
-  { words: "contact email hire hiring reach talk mail interview call connect linkedin", text: `Write to her at ${links.email}. She likes hearing from people building things.`, chapter: NEXT, link: { label: "Write to her", href: `mailto:${links.email}` } },
+  { words: "contact email hire hiring reach talk mail interview call connect linkedin", text: `Write to her at ${links.email}. She likes hearing from people building things.`, chapter: CONTACT, link: { label: "Write to her", href: `mailto:${links.email}` } },
   { words: "resume cv pdf download", text: "Here you go.", link: { label: "Open the résumé", href: links.resume } },
   { words: "who sneha about herself introduce hello hi hey", text: "Sneha is a software engineer in Pune who likes building the whole thing, from the database to the last button. By day she is a System Engineer at Infosys.", chapter: HELLO },
   { words: "chai tea coffee", text: "Chai. The glass on this desk is not decoration, it is equipment." },
@@ -64,5 +65,7 @@ export function ask(question: string): (Reply & { sure: boolean }) | null {
         }
     if (score > (best?.score ?? 0.9)) best = { entry, score, hits };
   }
+  // Half understood is not understood. Better to say so than to answer something else.
+  if (best && best.hits < words.length / 2) return null;
   return best && { ...best.entry, sure: best.hits === words.length };
 }

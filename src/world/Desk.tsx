@@ -11,13 +11,13 @@ function Wood() {
   const map = useLoader(THREE.TextureLoader, "/textures/wood.webp");
   useMemo(() => {
     map.wrapS = map.wrapT = THREE.RepeatWrapping;
-    map.repeat.set(8, 7);
+    map.repeat.set(14, 7);
     map.anisotropy = 12;
     map.colorSpace = THREE.SRGBColorSpace;
   }, [map]);
   return (
-    <mesh rotation-x={-Math.PI / 2} position={[14, 0, -8]} receiveShadow>
-      <planeGeometry args={[118, 52]} />
+    <mesh rotation-x={-Math.PI / 2} position={[58, 0, -8]} receiveShadow>
+      <planeGeometry args={[206, 52]} />
       <meshStandardMaterial map={map} bumpMap={map} bumpScale={0.6} roughness={0.44} />
     </mesh>
   );
@@ -80,7 +80,7 @@ function Books() {
 
 /** The far wall of books, so the desk has a horizon. One draw call. */
 function Library() {
-  const count = 96;
+  const count = 150;
   const place = (mesh: THREE.InstancedMesh | null) => {
     if (!mesh) return;
     const random = seeded(21);

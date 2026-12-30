@@ -1,7 +1,7 @@
-import { HELLO, KEYS, LIFE } from "@/content/chapters";
+import { CONTACT, DIVA, HELLO, KEYS, LIFE, PROJECTS, PROOF, STUDY, WASTE, WORK } from "@/content/chapters";
 import { live } from "@/lib/live";
 import { clamp, mix, ramp } from "@/lib/motion";
-import { ALMIRAH, FILM_END, IN, LANDINGS, NAME, OUT, ROOM, RUNWAY, lineX, stationAt } from "./layout";
+import { ALMIRAH, CORK_X, DIVA_X, FILM_END, IN, LANDINGS, MAIL_X, NAME, OUT, PROOF_X, ROOM, RUNWAY, STAIRS, WASTE_X, WORK_X, lineX, stationAt } from "./layout";
 import { nameDip } from "./NameKeys";
 import { runwayTop } from "./Runway";
 
@@ -77,23 +77,62 @@ export function pose(): Pose {
     return { ...hop(a, b, move, 0.55), sit: 0, wave: 0 };
   }
 
-  const last = { x: RUNWAY[LAST].x, y: runwayTop[LAST], z: RUNWAY[LAST].z + 0.48 };
-  const down = { x: last.x + 1.4, y: 0, z: 3.1 };
-  const door = { x: ALMIRAH.x - 2.2, y: 0, z: 0.7 };
+  const still = { sit: 0, wave: 0 };
+  /** Run along the desk from one place to the next, then turn to the visitor. */
+  const run = (a: Spot, b: Spot, t: number, wave = 0): Pose =>
+    t < 1 ? { x: mix(a.x, b.x, t), y: 0, z: mix(a.z, b.z, t), ...still } : { ...b, face: -0.3, sit: 0, wave };
 
+  if (chapter === WORK) {
+    const last = { x: RUNWAY[LAST].x, y: runwayTop[LAST], z: RUNWAY[LAST].z + 0.48 };
+    const down = { x: last.x + 1.4, y: 0, z: 3.1 };
+    if (local < 0.07) return { ...hop(last, down, ramp(local, 0, 0.07), 0.6), ...still };
+    if (local < 0.68) return run(down, spots.job, ramp(local, 0.07, 0.32));
+    return run(spots.job, spots.intern, ramp(local, 0.68, 0.8));
+  }
+  if (chapter === STUDY) {
+    // Three books, three hops.
+    if (local < 0.28) return run(spots.intern, spots.foot, ramp(local, 0, 0.27));
+    const at = [0.28, 0.5, 0.7].filter((t) => local >= t).length - 1;
+    const t = ramp(local, [0.28, 0.5, 0.7][at], [0.28, 0.5, 0.7][at] + 0.09);
+    const to = STAIRS[at];
+    if (t === 1) return { ...to, face: -0.2, sit: 0, wave: at === 2 ? 1 : 0 };
+    return { ...hop(at ? STAIRS[at - 1] : spots.foot, to, t, 0.7), ...still };
+  }
+  if (chapter === PROJECTS) {
+    const off = { x: STAIRS[2].x + 2.6, y: 0, z: 1 };
+    if (local < 0.1) return { ...hop(STAIRS[2], off, ramp(local, 0, 0.1), 0.6), ...still };
+    return run(off, spots.cork, ramp(local, 0.1, 0.42));
+  }
   if (chapter === LIFE) {
-    if (local < 0.02) return { ...hop(last, down, ramp(local, 0, 0.02), 0.6), sit: 0, wave: 0 };
-    if (local < 0.095) {
-      const t = ramp(local, 0.02, 0.095);
-      return { x: mix(down.x, door.x, t), y: 0, z: mix(down.z, door.z, t), sit: 0, wave: 0 };
-    }
-    if (local < IN) return { ...door, face: 2.5, sit: 0, wave: ramp(local, 0.1, 0.12) * (1 - ramp(local, 0.14, 0.17)) };
+    if (local < 0.095) return run(spots.cork, spots.door, ramp(local, 0, 0.095));
+    if (local < IN) return { ...spots.door, face: 2.5, sit: 0, wave: ramp(local, 0.1, 0.12) * (1 - ramp(local, 0.14, 0.17)) };
     if (local < OUT) {
       // Inside, she runs along under the washing line and looks up at the work.
       const s = stationAt(local);
       const moving = s % 1 > 0.78 && s < 3.99;
-      return { x: lineX(s) + 1.5, y: 0, z: ROOM.z + 2.6, face: moving ? undefined : 3.6, sit: 0, wave: 0 };
+      return { x: lineX(s) + 1.5, y: 0, z: ROOM.z + 2.6, face: moving ? undefined : 3.6, ...still };
     }
+    return { ...spots.out, face: 0.15, sit: 0, wave: 1 };
   }
-  return { x: ALMIRAH.x - 0.35, y: 0, z: 1.5, face: 0.15, sit: 0, wave: 1 };
+  const t = ramp(local, 0, 0.38);
+  if (chapter === PROOF) return run(spots.out, spots.proof, t);
+  if (chapter === WASTE) return run(spots.proof, spots.waste, t);
+  if (chapter === DIVA) return run(spots.waste, spots.diva, t);
+  return run(spots.diva, spots.mail, chapter === CONTACT ? ramp(local, 0, 0.3) : 1, 1);
 }
+
+type Spot = { x: number; y: number; z: number };
+const at = (x: number, z: number): Spot => ({ x, y: 0, z });
+/** Where she stands to show each thing. */
+const spots = {
+  job: at(WORK_X[0] + 2.55, -0.6),
+  intern: at(WORK_X[1] + 2.55, -0.6),
+  foot: at(STAIRS[0].x - 2.4, -0.2),
+  cork: at(CORK_X + 2.9, 0.2),
+  door: at(ALMIRAH.x - 2.2, 0.7),
+  out: at(ALMIRAH.x - 0.35, 1.5),
+  proof: at(PROOF_X + 2.7, 0.2),
+  waste: at(WASTE_X + 3.3, 0.2),
+  diva: at(DIVA_X + 2.1, 0.2),
+  mail: at(MAIL_X + 2.4, 0.4),
+};

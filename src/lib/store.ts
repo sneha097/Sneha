@@ -5,8 +5,15 @@ import type { LightName, Move } from "./actions";
 type State = {
   /** the 3D world has drawn its first frame */
   ready: boolean;
-  /** the opening film has finished */
-  opened: boolean;
+  /** the 3D could not start, so the words carry the page alone */
+  flat: boolean;
+  /** a quick fade is hiding a long jump, and how many jumps there have been */
+  veil: boolean;
+  cut: number;
+  /** which job or class is being shown */
+  part: number;
+  /** how each PromptProof question went. Empty means not asked yet */
+  marks: (boolean | "asking" | null)[];
   chapter: number;
   /** Sneha has left her seat, so the headline steps aside */
   leaving: boolean;
@@ -32,7 +39,11 @@ type State = {
 /** Only things the page must redraw for. Per-frame values are in live.ts. */
 export const useWorld = create<State>((set) => ({
   ready: false,
-  opened: false,
+  flat: false,
+  veil: false,
+  cut: 0,
+  part: 0,
+  marks: [null, null, null],
   chapter: 0,
   leaving: false,
   skill: 0,

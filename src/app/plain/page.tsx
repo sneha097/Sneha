@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { certificates, jobs, links, profile, projects } from "@/content/profile";
+import { certificates, jobs, links, profile, projects, studies } from "@/content/profile";
 import { skills } from "@/content/skills";
 
 export const metadata: Metadata = {
@@ -22,7 +22,23 @@ export default function Plain() {
         <a href={links.leetcode}>LeetCode</a>
       </p>
 
-      <h2>Things I built</h2>
+      <h2>Experience</h2>
+      {jobs.map((j) => (
+        <article key={j.place}>
+          <h3>{j.title}, {j.place}</h3>
+          <p><b>{j.when}.</b> {j.what}</p>
+        </article>
+      ))}
+
+      <h2>Education</h2>
+      {[...studies].reverse().map((e) => (
+        <article key={e.title}>
+          <h3>{e.title}</h3>
+          <p>{e.place}, {e.when}. {e.score}.</p>
+        </article>
+      ))}
+
+      <h2>Projects</h2>
       {projects.map((p) => (
         <article key={p.id}>
           <h3>{p.name}</h3>
@@ -35,15 +51,7 @@ export default function Plain() {
         </article>
       ))}
 
-      <h2>Where I&apos;ve been</h2>
-      {jobs.map((j) => (
-        <article key={j.place}>
-          <h3>{j.title}, {j.place}</h3>
-          <p><b>{j.when}.</b> {j.what}</p>
-        </article>
-      ))}
-
-      <h2>What I work with</h2>
+      <h2>Skills</h2>
       <p>{skills.map((s) => s.name).join(", ")}</p>
       <h2>Certificates</h2>
       <p>{certificates.join(", ")}</p>

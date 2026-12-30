@@ -24,13 +24,14 @@ type Note = { q: string; text: string; link?: { label: string; href: string }; a
  * Inside the almirah the same box becomes LIFE OS: your note rides the line.
  */
 export function SnehAI() {
-  const opened = useWorld((s) => s.opened);
   const chapter = useWorld((s) => s.chapter);
   const inAlmirah = useWorld((s) => s.chapter === LIFE && s.station >= 0);
   const [turn, setTurn] = useState(0);
   const list = inAlmirah ? notes : chapter === HELLO ? hello : later;
   const hint = list[turn % list.length];
   const [note, setNote] = useState<Note | null>(null);
+  /** phones only: the box is folded into a button until it's wanted */
+  const [unfolded, setUnfolded] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const past = useRef<Turn[]>([]);
   const asking = useRef<AbortController | null>(null);
@@ -44,6 +45,7 @@ export function SnehAI() {
     asking.current?.abort();
     useWorld.getState().set({ talking: false });
     setNote(null);
+    setUnfolded(false);
   }
 
   // Press / anywhere to start typing.
@@ -120,6 +122,7 @@ export function SnehAI() {
     asking.current?.abort();
     if (inAlmirah) {
       setNote(null);
+      setUnfolded(false);
       input.current!.blur();
       goTo(LIFE, RIDE[0], true);
       useWorld.getState().set({ note: q, touring: true, tourEnd: place(LIFE, RIDE[1]) });
@@ -135,7 +138,7 @@ export function SnehAI() {
   }
 
   return (
-    <div className="snehai" data-on={opened}>
+    <div className="snehai" data-open={unfolded || note !== null}>
       {note && (
         <div className="note" role="status" aria-busy={note.busy ?? false}>
           <p className="q">{note.q}</p>
@@ -151,6 +154,12 @@ export function SnehAI() {
           </button>
         </div>
       )}
+      <button className="unfold" onClick={() => {
+        setUnfolded(true);
+        requestAnimationFrame(() => input.current?.focus());
+      }}>
+        {inAlmirah ? "Try a note" : "Ask AI"}
+      </button>
       <form onSubmit={submit}>
         <label htmlFor="q">{inAlmirah ? "Tell LIFE OS" : "Ask Sneh-AI"}</label>
         <input id="q" ref={input} placeholder={hint} autoComplete="off" maxLength={inAlmirah ? 48 : 200} />

@@ -2,12 +2,12 @@
 import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
-import { HELLO, KEYS, LIFE } from "@/content/chapters";
+import { CONTACT, DIVA, HELLO, KEYS, LIFE, PROJECTS, PROOF, STUDY, WASTE, WORK, partOf } from "@/content/chapters";
 import { live } from "@/lib/live";
 import { clamp, damp, mix, ramp } from "@/lib/motion";
 import { locate, scrolled } from "@/lib/scroll";
 import { useWorld } from "@/lib/store";
-import { ALMIRAH, BOARD, FILM_END, IN, KEYHOLE, LANDINGS, OUT, ROOM, lineX, stationAt } from "./layout";
+import { ALMIRAH, BOARD, CORK_X, DIVA_X, FILM_END, IN, KEYHOLE, MAIL_X, OUT, PROOF_X, ROOM, STAIRS, WASTE_X, WORK_X, lineX, stationAt } from "./layout";
 
 type Shot = [px: number, py: number, pz: number, lx: number, ly: number, lz: number];
 const blend = (a: Shot, b: Shot, t: number) => a.map((v, i) => mix(v, b[i], t)) as Shot;
@@ -18,6 +18,7 @@ export function Rig() {
   const eye = useRef<Shot | null>(null);
   const sway = useRef({ x: 0, y: 0 });
   const soft = useRef(-1);
+  const cuts = useRef(0);
   const curtain = useRef<HTMLElement | null>(null);
   const plane = useMemo(() => new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.9), []);
   const slim = size.width / size.height < 0.75;
@@ -44,19 +45,24 @@ export function Rig() {
   useFrame((_, delta) => {
     const dt = Math.min(delta, 0.05);
     // A mouse wheel moves in jumps. Easing the position turns them into a walk.
-    soft.current = soft.current < 0 ? scrolled() : damp(soft.current, scrolled(), 7, dt);
+    // After a cut there is nothing to ease: be there already.
+    const cut = useWorld.getState().cut !== cuts.current;
+    cuts.current = useWorld.getState().cut;
+    soft.current = soft.current < 0 || cut ? scrolled() : damp(soft.current, scrolled(), 7, dt);
     const { chapter, local } = locate(soft.current);
     live.chapter = chapter;
     live.local = local;
     live.cursorAge += dt;
 
     const world = useWorld.getState();
-    if (live.film >= 0 && live.film < 90) live.film += dt;
-    if (live.film >= 0 && !world.opened) {
+    // The film runs on real time, so a slow laptop drops frames instead of playing in slow motion.
+    if (live.film >= 0 && live.film < 90) {
+      live.film += Math.min(delta, 0.12);
       const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
       if (still || chapter > HELLO || local > 0.05) live.film = 99;
-      if (live.film > LANDINGS[4]) world.set({ opened: true });
     }
+    const part = partOf(chapter, local);
+    if (world.part !== part) world.set({ part });
     if (world.chapter !== chapter) world.set({ chapter });
     const leaving = chapter > HELLO || local > 0.17;
     if (world.leaving !== leaving) world.set({ leaving });
@@ -77,12 +83,24 @@ export function Rig() {
       ? [mix(BOARD.x, x, 0.72), 9.6, 7.6, mix(BOARD.x, x, 0.78), 0, -0.9]
       : [BOARD.x + lean * 1.7, 9.0, 8.5, BOARD.x + lean * 0.7 + 0.1, 0, -0.95];
     const A = ALMIRAH.x;
-    const almirah: Shot = slim ? [A, 2.3, 13.4, A, 1.9, -2] : [A - 2.2, 1.7, 9.6, A - 1.5, 2.75, -2.4];
+    const almirah: Shot = slim ? [A, 2.3, 15.6, A, 0.7, -2] : [A - 2.2, 1.7, 9.6, A - 1.5, 2.75, -2.4];
     const hole: Shot = [KEYHOLE.x, KEYHOLE.y, KEYHOLE.z + 0.42, KEYHOLE.x, KEYHOLE.y, KEYHOLE.z - 2];
 
     let shot: Shot;
     let inside = false;
     let dark = 0;
+    // Objects sit right of the words on a wide screen, and above them on a phone.
+    const show = (x: number, y: number, far: number, tall = 0): Shot =>
+      slim ? [x + 0.25, y + 0.5, far + 4.4 + tall, x + 0.25, y - 1.1 - tall * 0.55, -2] : [x - far * 0.27, y + 0.55, far, x - far * 0.24, y, -2];
+    const jobs = blend(show(WORK_X[0], 1.6, 8.4, 2), show(WORK_X[1], 1.6, 8.4, 2), chapter === WORK ? ramp(local, 0.66, 0.8) : 1);
+    const stair = mix(STAIRS[0].x, STAIRS[2].x, chapter === STUDY ? ramp(local, 0.3, 0.8) : 1);
+    const study = show(slim ? stair : STAIRS[1].x + 0.3, slim ? 2.1 : 2, slim ? 9 : 10.8, 1.6);
+    const cork = show(CORK_X, 2.5, 9.6, 2.6);
+    const proof = show(PROOF_X, 2.3, 9.2, 2.6);
+    const waste = show(WASTE_X, 1.7, 9.2);
+    const diva = show(DIVA_X, 2.1, 9);
+    const mail = show(MAIL_X, 2.2, 9.6);
+
     if (chapter === HELLO) {
       shot = blend(human, wake, ramp(film, 0.35, 1.95));
       shot = blend(shot, follow, ramp(film, 2.0, 3.4));
@@ -91,8 +109,7 @@ export function Rig() {
       shot = blend(shot, board, ramp(local, 0.68, 1));
     } else if (chapter === KEYS) shot = board;
     else if (chapter === LIFE && local < IN) {
-      shot = blend(board, walk, ramp(local, 0, 0.03));
-      shot = blend(shot, almirah, ramp(local, 0.035, 0.095));
+      shot = blend(cork, almirah, ramp(local, 0, 0.09));
       shot = blend(shot, hole, ramp(local, 0.135, IN - 0.004));
       dark = ramp(local, IN - 0.018, IN - 0.004);
     } else if (chapter === LIFE && local < OUT) {
@@ -104,11 +121,23 @@ export function Rig() {
         ? [at, 3.3, ROOM.z + mix(13.4, 14.6, wall), at, 2.35, ROOM.z - 1]
         : [at - 1.6, 3.0, ROOM.z + mix(9.6, 10.6, wall), at - 1.2, 2.75, ROOM.z - 1];
       dark = Math.max(1 - ramp(local, IN, IN + 0.014), ramp(local, OUT - 0.012, OUT));
-    } else {
+    } else if (chapter === LIFE) {
       shot = almirah;
-      dark = chapter === LIFE ? 1 - ramp(local, OUT, OUT + 0.012) : 0;
+      dark = 1 - ramp(local, OUT, OUT + 0.012);
+    } else {
+      const trip: Record<number, [Shot, Shot]> = {
+        [WORK]: [board, jobs],
+        [STUDY]: [jobs, study],
+        [PROJECTS]: [study, cork],
+        [PROOF]: [almirah, proof],
+        [WASTE]: [proof, waste],
+        [DIVA]: [waste, diva],
+        [CONTACT]: [diva, mail],
+      };
+      const [from, to] = trip[chapter];
+      shot = blend(from, to, ramp(local, 0, chapter === CONTACT ? 0.3 : 0.38));
     }
-    if (inside !== live.inside) eye.current = shot;
+    if (inside !== live.inside || cut) eye.current = shot;
     live.inside = inside;
     live.station = inside ? stationAt(local) : 0;
     const station = inside ? Math.floor(live.station) : -1;

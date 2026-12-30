@@ -1,10 +1,9 @@
-"use client";
 import { useEffect } from "react";
 import { scrolled } from "@/lib/scroll";
 import { useWorld } from "@/lib/store";
 
 /** Hands-free mode: the page scrolls itself until the visitor takes over. */
-export function Tour() {
+export function useTour() {
   const touring = useWorld((s) => s.touring);
 
   useEffect(() => {
@@ -37,10 +36,4 @@ export function Tour() {
       for (const h of hands) removeEventListener(h, takeOver);
     };
   }, [touring]);
-
-  return (
-    <button className="label" data-tour aria-pressed={touring} onClick={() => useWorld.getState().set({ touring: !touring, tourEnd: null })}>
-      {touring ? "Stop the tour" : "Walk me through"}
-    </button>
-  );
 }

@@ -30,6 +30,8 @@ export type Project = {
   name: string;
   live: string;
   code?: string;
+  /** a few words for the list */
+  tagline: string;
   summary: string;
   stack: string[];
 };
@@ -38,6 +40,7 @@ export const projects: Project[] = [
   {
     id: "life-os",
     name: "LIFE OS",
+    tagline: "One place for everything you'd forget",
     live: "https://lifegrid-os.vercel.app",
     summary:
       "One almirah for the things people scatter across chats, notes and diaries. You write in English or Hinglish, it puts each thing on the right shelf, and you ask for it later. Passwords are encrypted on your device before they are saved.",
@@ -46,6 +49,7 @@ export const projects: Project[] = [
   {
     id: "promptproof",
     name: "PromptProof",
+    tagline: "Catches chatbots that make things up",
     live: "https://promptproof.vercel.app",
     summary:
       "Checks whether an AI chatbot is telling the truth. It asks questions with known answers, trick questions included, and scores every reply.",
@@ -54,6 +58,7 @@ export const projects: Project[] = [
   {
     id: "wasruk",
     name: "WASRUK",
+    tagline: "Makes sorting rubbish a game",
     live: "https://wasruk-nu.vercel.app/",
     code: "https://github.com/sneha097/Wasruk",
     summary:
@@ -63,6 +68,7 @@ export const projects: Project[] = [
   {
     id: "diva",
     name: "Diva",
+    tagline: "A supportive space for women",
     live: "https://sneha097.github.io/SHE/",
     code: "https://github.com/sneha097/SHE",
     summary:
@@ -76,20 +82,23 @@ export const jobs = [
     title: "System Engineer",
     place: "Infosys, Pune",
     when: "August 2025 to now",
+    page: ["AUG", "2025", "Infosys"],
     what: "Backend services and data workflows in Java, SQL and Python. Full-stack features in React and Spring Boot, contributing to 35+ REST endpoints.",
   },
   {
     title: "Backend Developer Intern",
     place: "Lenstrack, Noida",
     when: "July to August 2025",
-    what: "Backend services in Node.js, Express and MongoDB, with authentication and role-based access. Worked with the frontend team to connect 15+ APIs.",
+    page: ["JUL", "2025", "Lenstrack"],
+    what: "Services in Node.js, Express and MongoDB, with login and role-based access. Worked with the frontend team to connect 15+ APIs.",
   },
-  {
-    title: "B.Tech, Computer Science",
-    place: "KIET Group of Institutions",
-    when: "2021 to 2025",
-    what: "CGPA 8.3.",
-  },
+] as const;
+
+/** Oldest first, because she climbs them like stairs. */
+export const studies = [
+  { title: "Class 10, CBSE", place: "OPS International School", when: "2018 to 2019", score: "87%", spine: "CLASS 10" },
+  { title: "Class 12, CBSE", place: "HSS Public School, PCM with Computer Science", when: "2020 to 2021", score: "86%", spine: "CLASS 12" },
+  { title: "B.Tech, Computer Science", place: "KIET Group of Institutions, AKTU", when: "2021 to 2025", score: "CGPA 8.3", spine: "B.TECH, CSE" },
 ] as const;
 
 export const certificates = ["AWS Cloud Practitioner", "Java Full Stack, Wipro"] as const;

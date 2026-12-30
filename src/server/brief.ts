@@ -1,5 +1,5 @@
 import { doors, lights, moves, places } from "@/lib/actions";
-import { certificates, jobs, links, profile, projects } from "@/content/profile";
+import { certificates, jobs, links, profile, projects, studies } from "@/content/profile";
 import { skills } from "@/content/skills";
 
 /**
@@ -35,6 +35,9 @@ Email ${links.email}. Based in Pune, India.
 
 Experience:
 ${jobs.map((j) => `- ${j.title}, ${j.place}, ${j.when}. ${j.what}`).join("\n")}
+
+Education:
+${studies.map((e) => `- ${e.title}, ${e.place}, ${e.when}. ${e.score}.`).join("\n")}
 
 Projects:
 ${projects.map((p) => `- ${p.name} (${p.id}): ${p.summary} Built with ${p.stack.join(", ")}.`).join("\n")}

@@ -37,8 +37,17 @@ export const RUNWAY = skills.map((skill, i) => {
   };
 });
 
+/** Everything after the keys, left to right along the desk. */
+export const WORK_X = [35, 42];
+export const STAIRS = [50, 53.1, 56.2].map((x, i) => ({ x, y: 0.78 * (i + 1), z: -1.9 }));
+export const CORK_X = 65.5;
+export const PROOF_X = 88;
+export const WASTE_X = 99;
+export const DIVA_X = 109;
+export const MAIL_X = 119;
+
 /** LIFE OS from the outside. The camera flies in through the locker's keyhole. */
-export const ALMIRAH = { x: 36, z: -3.2 };
+export const ALMIRAH = { x: 76, z: -3.2 };
 export const KEYHOLE = { x: ALMIRAH.x - 0.95, y: 2.3, z: ALMIRAH.z + 0.86 };
 
 /** LIFE OS from the inside: a long room, kept far behind the desk. */

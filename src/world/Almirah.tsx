@@ -2,7 +2,7 @@
 import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
 import * as THREE from "three";
-import { LIFE, NEXT } from "@/content/chapters";
+import { LIFE } from "@/content/chapters";
 import { sortNote } from "@/lib/almirah";
 import { live } from "@/lib/live";
 import { clamp, damp, mix, ramp } from "@/lib/motion";
@@ -35,7 +35,7 @@ export function Almirah() {
   useFrame((_, delta) => {
     const dt = Math.min(delta, 0.05);
     const { chapter, local } = live;
-    const here = chapter === LIFE || chapter === NEXT;
+    const here = chapter >= LIFE;
     open.current = damp(open.current, here && local > (chapter === LIFE ? 0.055 : -1) ? 1 : 0, 4.5, dt);
     doors.current.forEach((d, i) => d && (d.rotation.y = (i ? 1 : -1) * open.current * 2.5));
     lamp.current!.intensity = open.current * 5;
@@ -54,7 +54,7 @@ export function Almirah() {
 
     // Back outside, the drawer that now holds the note slides open.
     const shelf = sortNote(useWorld.getState().note);
-    const back = chapter === NEXT || (chapter === LIFE && local > OUT);
+    const back = chapter > LIFE || (chapter === LIFE && local > OUT);
     drawers.current.forEach((d, i) => {
       const mine = shelf === "bills" ? i === 0 : i === 1;
       d!.position.z = damp(d!.position.z, back && mine ? 0.9 : 0, 5, dt);

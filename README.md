@@ -19,6 +19,14 @@ Open http://localhost:3000
 | `src/lib` | Scroll, motion, state, the question matcher and what Sneh-AI may do |
 | `src/server` | The AI's brief, the Gemini call and the question limits |
 
+## The sections
+
+Home, Skills, Experience, Education, Projects (LIFE OS, PromptProof, WASRUK, Diva), Contact. The order, the length of each and where the Next button lands are all in `src/content/chapters.ts`. Move with the Next button, the menu, the arrow keys, a swipe or the wheel.
+
+On the PromptProof card, the site's own chatbot gets three questions with known answers, two of them traps, and is marked by the rules in `src/lib/prove.ts`.
+
+The words don't wait for the 3D, and without WebGL every section still works over a picture of the desk.
+
 ## Inside LIFE OS
 
 Scroll through the keyhole, or type your own note once you're in. `src/lib/almirah.ts` sorts it with a small copy of the idea behind LIFE OS's rules. It runs in the browser and saves nothing.
