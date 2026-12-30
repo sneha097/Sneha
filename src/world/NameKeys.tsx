@@ -6,7 +6,7 @@ import { live } from "@/lib/live";
 import { clamp, spring, type Spring } from "@/lib/motion";
 import { colors, textOn, wordTexture } from "./paint";
 import { keycap } from "./shapes";
-import { LANDINGS, NAME } from "./layout";
+import { FILM_END, LANDINGS, NAME } from "./layout";
 
 const SUNK = 0.55;
 /** How far each letter is pushed down right now. Sneha reads this to stay on top. */
@@ -44,7 +44,8 @@ export function NameKeys() {
         kicked.current[i] = true;
         if (live.film < 90) s.v = -5.5;
       }
-      const y = spring(s, landed ? 0 : -SUNK, step);
+      const played = live.film > FILM_END && live.cursorAge < 1.5 && live.cursor.z < 0.2 && Math.abs(live.cursor.x - k.x) < 0.72;
+      const y = spring(s, landed ? (played ? -0.3 : 0) : -SUNK, step);
       nameDip[i] = -y;
       keys.current[i]!.position.y = y;
       const lit = landed ? clamp((live.film - LANDINGS[i]) / 0.28) : 0;

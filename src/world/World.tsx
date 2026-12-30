@@ -4,14 +4,18 @@ import { Suspense, use, useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { live } from "@/lib/live";
 import { useWorld } from "@/lib/store";
+import { Almirah } from "./Almirah";
 import { Desk } from "./Desk";
 import { KeyCity } from "./KeyCity";
+import { Dust, Headaches } from "./Landing";
 import { Light } from "./Light";
 import { NameKeys } from "./NameKeys";
+import { FILM_END } from "./layout";
 import { fontReady } from "./paint";
 import { Rig } from "./Rig";
 import { Runway } from "./Runway";
 import { Sneha } from "./Sneha";
+import { Workshop } from "./Workshop";
 
 let font: Promise<unknown> | undefined;
 
@@ -48,16 +52,39 @@ function Quality({ start }: { start: number }) {
   return null;
 }
 
+/** Draws the desk or the inside of the almirah, never both. */
+function Room({ when, children }: { when: (inside: boolean) => boolean; children: React.ReactNode }) {
+  const group = useRef<THREE.Group>(null);
+  useFrame(({ gl, scene, camera }) => {
+    // Compile the hidden room's materials early, so walking in never stutters.
+    if (!warmed.has(group.current!) && live.film > FILM_END) {
+      warmed.add(group.current!);
+      gl.compileAsync(group.current!, camera, scene).catch(() => undefined);
+    }
+    group.current!.visible = when(live.inside);
+  });
+  return <group ref={group}>{children}</group>;
+}
+const warmed = new WeakSet<THREE.Object3D>();
+
 function Scene({ shadows }: { shadows: number }) {
   use((font ??= fontReady()));
   return (
     <>
       <Light shadows={shadows} />
       <Rig />
-      <Desk />
-      <KeyCity />
-      <NameKeys />
-      <Runway />
+      <Room when={(inside) => !inside}>
+        <Desk />
+        <KeyCity />
+        <NameKeys />
+        <Runway />
+        <Headaches />
+        <Almirah />
+      </Room>
+      <Room when={(inside) => inside}>
+        <Workshop />
+      </Room>
+      <Dust />
       <Sneha />
       <Curtain />
     </>

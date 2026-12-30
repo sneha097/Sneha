@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/anek-latin/standard.css";
+import "@fontsource/kalam/latin-700.css";
 import "./globals.css";
 import { links, profile } from "@/content/profile";
 
@@ -7,7 +8,7 @@ const site = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 
 export const metadata: Metadata = {
   metadataBase: new URL(site),
-  title: "Sneha Singh, full-stack AI developer",
+  title: "Sneha Singh, software engineer",
   description: "Walk across Sneha's desk. She's two centimetres tall, and everything on it is something she built.",
   openGraph: { type: "website", siteName: profile.name },
   twitter: { card: "summary_large_image" },

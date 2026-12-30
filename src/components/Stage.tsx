@@ -38,6 +38,7 @@ export function Stage() {
           <World />
         </Fallback>
       )}
+      <i id="dark" />
     </div>
   );
 }

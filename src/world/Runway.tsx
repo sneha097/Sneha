@@ -5,7 +5,7 @@ import * as THREE from "three";
 import { live } from "@/lib/live";
 import { damp, spring, type Spring } from "@/lib/motion";
 import { useWorld } from "@/lib/store";
-import { KEYS, NEXT } from "@/content/chapters";
+import { KEYS } from "@/content/chapters";
 import { colors, ink, textOn, wordTexture } from "./paint";
 import { keycap } from "./shapes";
 import { BOARD, KEY_H, RUNWAY } from "./layout";
@@ -58,7 +58,7 @@ export function Runway() {
   );
 
   useFrame((_, dt) => {
-    if (live.chapter < KEYS && live.local < 0.3) return;
+    if ((live.chapter < KEYS && live.local < 0.3) || live.inside) return;
     const step = Math.min(dt, 1 / 30);
     const played = live.chapter === KEYS && live.cursorAge < 1.6 ? nearest() : -1;
     const shown = played >= 0 ? played : live.step;
@@ -69,7 +69,7 @@ export function Runway() {
       const y = spring(springs.current[i], pressed ? -0.26 : 0, step, 420, 21);
       groups.current[i]!.position.y = BASE + y;
       runwayTop[i] = BASE + y + KEY_H;
-      const on = pressed || i <= live.step || live.chapter >= NEXT;
+      const on = pressed || i <= live.step || live.chapter > KEYS;
       lit.current[i] = damp(lit.current[i], on ? 1 : 0, 11, step);
       parts[i].cap.color.lerpColors(parts[i].dull, parts[i].full, lit.current[i]);
       parts[i].word.color.lerpColors(parts[i].dullInk, parts[i].fullInk, lit.current[i]);

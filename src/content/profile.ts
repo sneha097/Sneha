@@ -11,8 +11,18 @@ export const links = {
 export const profile = {
   name: "Sneha Singh",
   role: "System Engineer at Infosys, Pune",
-  headline: "I'm Sneha. I build AI products for everyday people.",
-  intro: "System Engineer at Infosys, Pune. On this desk, I'm two centimetres tall.",
+  /** what search engines and screen readers get */
+  headline: "I'm Sneha. I turn everyday headaches into software.",
+  /** what the landing page says, one after another. `note` is stuck on the chai glass */
+  headaches: [
+    { ask: "Lost the wifi password again?", note: "wifi password??" },
+    { ask: "Forgot where you parked?", note: "parked at... B2? B3?" },
+    { ask: "Rahul still owes you 500?", note: "Rahul ko 500 diye" },
+    { ask: "Is that chatbot making things up?", note: "ask the bot. then check." },
+  ],
+  answer: "I built something for that.",
+  intro:
+    "I'm Sneha, a software engineer in Pune. I notice small, annoying problems and build the whole fix, from the database to the last button.",
 } as const;
 
 export type Project = {
@@ -31,7 +41,7 @@ export const projects: Project[] = [
     live: "https://lifegrid-os.vercel.app",
     summary:
       "One almirah for the things people scatter across chats, notes and diaries. You write in English or Hinglish, it puts each thing on the right shelf, and you ask for it later. Passwords are encrypted on your device before they are saved.",
-    stack: ["AI", "Vercel"],
+    stack: ["Supabase", "Gemini", "Upstash", "Vercel"],
   },
   {
     id: "promptproof",

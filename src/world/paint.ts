@@ -13,10 +13,12 @@ export const colors = {
 } as const;
 export const textOn = (c: string) => (c === colors.cream || c === colors.mustard ? ink : paper);
 
-/** Wait for the site font before drawing letters, but never hold the page for it. */
+const HAND = 'Kalam, "Segoe Print", cursive';
+
+/** Wait for the site fonts before drawing letters, but never hold the page for them. */
 export const fontReady = () =>
   Promise.race([
-    document.fonts.load(`700 80px ${FAMILY}`).catch(() => undefined),
+    Promise.all([document.fonts.load(`700 80px ${FAMILY}`), document.fonts.load("700 40px Kalam")]).catch(() => undefined),
     new Promise((r) => setTimeout(r, 1800)),
   ]);
 
@@ -71,3 +73,53 @@ export const blobTexture = () =>
     g.fillStyle = r;
     g.fillRect(0, 0, 128, 128);
   });
+
+/** Handwriting on a slip of paper, wrapped to fit. */
+export function noteTexture(text: string, w: number, h: number, paperColor = "#ffe36a", size = 0.2) {
+  const scale = 220;
+  return canvasTexture(Math.round(w * scale), Math.round(h * scale), (g) => {
+    const W = w * scale;
+    const H = h * scale;
+    g.fillStyle = paperColor;
+    g.fillRect(0, 0, W, H);
+    g.fillStyle = "rgba(90,50,0,.07)";
+    g.fillRect(0, 0, W, H * 0.16);
+    let px = H * size;
+    let lines: string[] = [];
+    for (; px > 12; px *= 0.9) {
+      g.font = `700 ${px}px ${HAND}`;
+      lines = [""];
+      for (const word of text.split(/\s+/)) {
+        const line = lines[lines.length - 1];
+        const longer = line ? `${line} ${word}` : word;
+        if (line && g.measureText(longer).width > W * 0.84) lines.push(word);
+        else lines[lines.length - 1] = longer;
+      }
+      if (lines.length * px * 1.15 < H * 0.74 && lines.every((l) => g.measureText(l).width < W * 0.88)) break;
+    }
+    g.fillStyle = ink;
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    lines.forEach((l, i) => g.fillText(l, W / 2, H * 0.55 + (i - (lines.length - 1) / 2) * px * 1.15));
+  });
+}
+
+/** Printed words on a coloured plate. */
+export function plateTexture(text: string, w: number, h: number, back: string, front = ink, size = 0.62) {
+  const scale = 200;
+  return canvasTexture(Math.round(w * scale), Math.round(h * scale), (g) => {
+    const W = w * scale;
+    const H = h * scale;
+    g.fillStyle = back;
+    g.fillRect(0, 0, W, H);
+    g.fillStyle = front;
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    let px = H * size;
+    g.font = `700 ${px}px ${FAMILY}`;
+    const wide = g.measureText(text).width;
+    if (wide > W * 0.88) px *= (W * 0.88) / wide;
+    g.font = `700 ${px}px ${FAMILY}`;
+    g.fillText(text, W / 2, H * 0.55);
+  });
+}

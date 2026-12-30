@@ -19,10 +19,13 @@ export function locate(at: number) {
   return { chapter, local };
 }
 
-export function goTo(chapter: number, local = 0) {
+/** A chapter position, counted in screens. */
+export const place = (chapter: number, local = 0) => starts[chapter] + local * chapters[chapter].length;
+
+export function goTo(chapter: number, local = 0, instant = false) {
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   scrollTo({
-    top: (starts[chapter] + local * chapters[chapter].length) * screen() + 2,
-    behavior: calm ? "auto" : "smooth",
+    top: place(chapter, local) * screen() + 2,
+    behavior: calm || instant ? "instant" : "smooth",
   });
 }

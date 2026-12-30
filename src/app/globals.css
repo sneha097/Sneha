@@ -18,6 +18,7 @@ button { border: 0; background: none; padding: 0; cursor: pointer; }
 /* the desk */
 .stage { position: fixed; inset: 0; background: linear-gradient(#9cc7dc, #ffd9ac 58%, #8a4c28 58.2%, #7a4122); }
 .stage > div { opacity: 0; transition: opacity 0.7s; }
+#dark { position: absolute; inset: 0; background: #04100f; opacity: 0; pointer-events: none; }
 .stage[data-ready="true"] > div { opacity: 1; }
 
 /* paper labels */
@@ -32,7 +33,15 @@ header a, header button { pointer-events: auto; }
 /* words lying on the desk */
 .words { position: fixed; z-index: 2; left: 32px; bottom: 116px; max-width: 760px; color: #fffaf0; text-shadow: 0 1px 14px #3a1504b3, 0 0 3px #3a150480; opacity: 0; visibility: hidden; transform: translateY(18px); transition: opacity 0.3s, transform 0.6s cubic-bezier(0.2, 1.1, 0.4, 1), visibility 0s 0.3s; }
 .words[data-on="true"] { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
-.words h1, .words h2 { font-size: clamp(34px, 4vw, 60px); font-weight: 700; line-height: 1; letter-spacing: -0.025em; max-width: 15em; text-wrap: balance; }
+.headline { margin: 0 !important; max-width: none !important; font-size: clamp(33px, 4.7vw, 72px) !important; font-weight: 750; line-height: 0.98; letter-spacing: -0.03em; }
+.headline span, .headline b { display: block; font-weight: inherit; }
+.headline span { animation: press 0.4s cubic-bezier(0.2, 1.5, 0.4, 1); }
+.headline b { color: #ffd76b; }
+.stop::before { content: ""; position: absolute; inset: -40px -90px -150px -60px; z-index: -1; background: radial-gradient(closest-side, rgba(8, 16, 30, 0.72), rgba(8, 16, 30, 0)); }
+@media (min-width: 900px) { .words.hello { max-width: none; width: max-content; } .headline span { white-space: nowrap; } .headline { font-size: clamp(40px, 4.3vw, 68px) !important; } }
+.words.stop p { max-width: 34ch; }
+.next .label { text-shadow: none; }
+.words h2 { font-size: clamp(34px, 4vw, 60px); font-weight: 700; line-height: 1; letter-spacing: -0.025em; max-width: 15em; text-wrap: balance; }
 .words p { font-size: 21px; margin-top: 10px; max-width: 32em; }
 .hello, .skill { pointer-events: none; }
 body:has(.note) .words { bottom: 226px; }

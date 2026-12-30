@@ -1,5 +1,6 @@
 import { ROW, skills } from "@/content/skills";
 import { colors } from "./paint";
+import { clamp, ramp } from "@/lib/motion";
 
 /** Where things stand. x runs along the walk, y is up, z comes towards you. */
 export const NAME = "SNEHA".split("").map((letter, i) => ({
@@ -11,8 +12,8 @@ export const NAME = "SNEHA".split("").map((letter, i) => ({
 }));
 
 /** The opening film: when Sneha's feet touch each letter, in seconds. */
-export const LANDINGS = [0.9, 1.45, 2.0, 2.55, 3.15];
-export const FILM_END = 4.5;
+export const LANDINGS = [2.3, 2.8, 3.3, 3.8, 4.35];
+export const FILM_END = 5.7;
 
 const KEY_W = 2.42;
 const KEY_D = 1.62;
@@ -35,3 +36,25 @@ export const RUNWAY = skills.map((skill, i) => {
     color: palette[row],
   };
 });
+
+/** LIFE OS from the outside. The camera flies in through the locker's keyhole. */
+export const ALMIRAH = { x: 36, z: -3.2 };
+export const KEYHOLE = { x: ALMIRAH.x - 0.95, y: 2.3, z: ALMIRAH.z + 0.86 };
+
+/** LIFE OS from the inside: a long room, kept far behind the desk. */
+export const ROOM = { x: 30, z: -70 };
+export const STOPS = [0, 9.5, 19, 29.5, 29.5].map((x) => ROOM.x + x);
+/** when the camera goes in and comes out, as progress through the chapter */
+export const IN = 0.2;
+export const OUT = 0.92;
+
+/** 0 to 5 while inside: the whole part is the stop, the rest is progress there. */
+export const stationAt = (local: number) => clamp((local - IN) / (OUT - IN), 0, 0.9999) * STOPS.length;
+
+/** Where the note hangs on the line. It waits at each stop, then slides on. */
+export function lineX(station: number) {
+  const i = Math.floor(station);
+  const from = STOPS[i];
+  const to = STOPS[Math.min(i + 1, STOPS.length - 1)];
+  return from + (to - from) * ramp(station - i, 0.78, 1);
+}

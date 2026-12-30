@@ -1,5 +1,6 @@
 "use client";
 import { useEffect } from "react";
+import { scrolled } from "@/lib/scroll";
 import { useWorld } from "@/lib/store";
 
 /** Hands-free mode: the page scrolls itself until the visitor takes over. */
@@ -11,13 +12,16 @@ export function Tour() {
     let frame = 0;
     let last = performance.now();
     let y = scrollY;
-    const stop = () => useWorld.getState().set({ touring: false });
+    const stop = () => useWorld.getState().set({ touring: false, tourEnd: null });
     const go = (now: number) => {
       const end = document.documentElement.scrollHeight - innerHeight;
+      // Something else moved the page, such as a new note going in. Carry on from there.
+      if (Math.abs(scrollY - y) > 60) y = scrollY;
       y += Math.min(50, now - last) * 0.001 * innerHeight * 0.3;
       last = now;
       scrollTo(0, y);
-      if (y >= end) stop();
+      const { tourEnd } = useWorld.getState();
+      if (y >= end || (tourEnd !== null && scrolled() >= tourEnd)) stop();
       else frame = requestAnimationFrame(go);
     };
     if (y >= document.documentElement.scrollHeight - innerHeight - 4) y = 0;
@@ -35,7 +39,7 @@ export function Tour() {
   }, [touring]);
 
   return (
-    <button className="label" data-tour aria-pressed={touring} onClick={() => useWorld.getState().set({ touring: !touring })}>
+    <button className="label" data-tour aria-pressed={touring} onClick={() => useWorld.getState().set({ touring: !touring, tourEnd: null })}>
       {touring ? "Stop the tour" : "Walk me through"}
     </button>
   );

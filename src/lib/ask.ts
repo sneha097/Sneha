@@ -1,6 +1,6 @@
 import { certificates, jobs, links, projects } from "@/content/profile";
 import { skills } from "@/content/skills";
-import { HELLO, KEYS, NEXT } from "@/content/chapters";
+import { HELLO, KEYS, LIFE, NEXT } from "@/content/chapters";
 
 export type Reply = { text: string; chapter?: number; skill?: number; link?: { label: string; href: string } };
 type Entry = Reply & { words: string };
@@ -15,6 +15,7 @@ const entries: Entry[] = [
     words: `${p.name} ${p.id} ${p.stack.join(" ")} ${p.summary} project app`,
     text: `${p.name}: ${p.summary}`,
     link: { label: `Open ${p.name}`, href: p.live },
+    chapter: p.id === "life-os" ? LIFE : undefined,
   })),
   {
     words: "project projects build built made make portfolio products apps best",
@@ -31,7 +32,7 @@ const entries: Entry[] = [
   { words: "skill skills stack tech technology technologies language languages tools", text: "Watch her run. Every key she steps on is something she has used in real work.", chapter: KEYS },
   { words: "contact email hire hiring reach talk mail interview call connect linkedin", text: `Write to her at ${links.email}. She likes hearing from people building things.`, chapter: NEXT, link: { label: "Write to her", href: `mailto:${links.email}` } },
   { words: "resume cv pdf download", text: "Here you go.", link: { label: "Open the résumé", href: links.resume } },
-  { words: "who sneha about herself introduce hello hi hey", text: "Sneha builds full-stack AI products. By day she is a System Engineer at Infosys in Pune.", chapter: HELLO },
+  { words: "who sneha about herself introduce hello hi hey", text: "Sneha notices small, annoying problems and builds the whole fix. By day she is a System Engineer at Infosys in Pune.", chapter: HELLO },
   { words: "chai tea coffee", text: "Chai. The glass on this desk is not decoration, it is equipment." },
   { words: "live lives location city pune based remote", text: "She is based in Pune, India." },
   ...skills.map((s, i) => ({ words: s.name, text: `${s.name}: she has used it in ${s.usedIn}.`, chapter: KEYS, skill: i })),

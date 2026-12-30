@@ -3,6 +3,7 @@ import { useFrame } from "@react-three/fiber";
 import { useLayoutEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { live } from "@/lib/live";
+import { LANDINGS, NAME } from "./layout";
 import { ATLAS, alphabetTexture, colors, textOn } from "./paint";
 import { keycap, seeded } from "./shapes";
 
@@ -82,11 +83,15 @@ export function KeyCity() {
     const present = live.cursorAge < 2.5;
     const m = new THREE.Matrix4();
     const ease = 1 - Math.exp(-9 * Math.min(dt, 0.05));
+    // Every time Sneha lands on a letter, a ring runs out through the city.
+    const rings = LANDINGS.map((at, i) => ({ age: live.film - at, x: NAME[i].x })).filter((r) => r.age > 0 && r.age < 1.6);
     keys.forEach((k, i) => {
       const away = (k.x - live.cursor.x) ** 2 + (k.z - live.cursor.z) ** 2;
       const press = present ? Math.exp(-away / 3.4) * 0.6 : 0;
       const wave = Math.max(0, Math.sin(k.x * 0.42 - t * 1.35 + k.z * 0.3) - 0.72) * 0.75;
-      dips[i] += (press + wave - dips[i]) * ease;
+      let shock = 0;
+      for (const r of rings) shock += Math.exp(-((Math.hypot(k.x - r.x, k.z + 2) - r.age * 9) ** 2) / 1.1) * (1 - r.age / 1.6) * 0.9;
+      dips[i] += (press + wave + shock - dips[i]) * (shock ? 0.6 : ease);
       meshes.current[k.tall]!.setMatrixAt(k.slot, m.makeTranslation(k.x, -Math.min(dips[i], HEIGHTS[k.tall] * 0.55), k.z));
     });
     for (const mesh of meshes.current) mesh!.instanceMatrix.needsUpdate = true;

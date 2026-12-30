@@ -1,7 +1,7 @@
-import { HELLO, KEYS } from "@/content/chapters";
+import { HELLO, KEYS, LIFE } from "@/content/chapters";
 import { live } from "@/lib/live";
 import { clamp, mix, ramp } from "@/lib/motion";
-import { FILM_END, LANDINGS, NAME, RUNWAY } from "./layout";
+import { ALMIRAH, FILM_END, IN, LANDINGS, NAME, OUT, ROOM, RUNWAY, lineX, stationAt } from "./layout";
 import { nameDip } from "./NameKeys";
 import { runwayTop } from "./Runway";
 
@@ -27,11 +27,11 @@ const onLetter = (i: number) => ({ x: NAME[i].x, y: NAME[i].height - nameDip[i],
 
 /** The opening film. She types her own name by jumping on it, then sits down on the A. */
 function film(t: number): Pose {
-  if (t < 0.45) return { ...BOOKS, face: Math.PI / 2, sit: 0, wave: 0 };
+  if (t < 1.85) return { ...BOOKS, face: Math.PI / 2, sit: 0, wave: 0 };
   for (let i = 0; i < NAME.length; i++) {
     if (t >= LANDINGS[i]) continue;
     const from = i ? onLetter(i - 1) : BOOKS;
-    const start = i ? LANDINGS[i - 1] + 0.12 : 0.45;
+    const start = i ? LANDINGS[i - 1] + 0.12 : 1.85;
     const p = clamp((t - start) / (LANDINGS[i] - start));
     return { ...hop(from, onLetter(i), p, 0.75), face: Math.PI / 2, sit: 0, wave: 0 };
   }
@@ -77,6 +77,23 @@ export function pose(): Pose {
     return { ...hop(a, b, move, 0.55), sit: 0, wave: 0 };
   }
 
-  live.step = LAST;
-  return { x: RUNWAY[LAST].x, y: runwayTop[LAST], z: RUNWAY[LAST].z + 0.48, face: 0.1, sit: 0, wave: 1 };
+  const last = { x: RUNWAY[LAST].x, y: runwayTop[LAST], z: RUNWAY[LAST].z + 0.48 };
+  const down = { x: last.x + 1.4, y: 0, z: 3.1 };
+  const door = { x: ALMIRAH.x - 2.2, y: 0, z: 0.7 };
+
+  if (chapter === LIFE) {
+    if (local < 0.02) return { ...hop(last, down, ramp(local, 0, 0.02), 0.6), sit: 0, wave: 0 };
+    if (local < 0.095) {
+      const t = ramp(local, 0.02, 0.095);
+      return { x: mix(down.x, door.x, t), y: 0, z: mix(down.z, door.z, t), sit: 0, wave: 0 };
+    }
+    if (local < IN) return { ...door, face: 2.5, sit: 0, wave: ramp(local, 0.1, 0.12) * (1 - ramp(local, 0.14, 0.17)) };
+    if (local < OUT) {
+      // Inside, she runs along under the washing line and looks up at the work.
+      const s = stationAt(local);
+      const moving = s % 1 > 0.78 && s < 3.99;
+      return { x: lineX(s) + 1.5, y: 0, z: ROOM.z + 2.6, face: moving ? undefined : 3.6, sit: 0, wave: 0 };
+    }
+  }
+  return { x: ALMIRAH.x - 0.35, y: 0, z: 1.5, face: 0.15, sit: 0, wave: 1 };
 }

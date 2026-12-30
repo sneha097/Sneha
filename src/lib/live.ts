@@ -13,6 +13,12 @@ export const live = {
   sneha: new Vector3(),
   /** the skill key under Sneha's feet */
   step: -1,
+  /** the camera is inside the almirah */
+  inside: false,
+  /** how far along the line the note is, 0 to 5 */
+  station: 0,
+  /** which headache the landing page is showing */
+  headache: 0,
   /** where the cursor touches the desk, and how recently it moved */
   cursor: new Vector3(0, 0, 999),
   cursorAge: 99,

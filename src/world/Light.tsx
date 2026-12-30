@@ -3,6 +3,7 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { useLayoutEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { live } from "@/lib/live";
+import { ROOM } from "./layout";
 
 /** The desk is lit by the visitor's own time of day. */
 function daylight(hour = new Date().getHours()) {
@@ -68,14 +69,15 @@ export function Light({ shadows }: { shadows: number }) {
     dome.current!.position.copy(camera.position);
     const s = sun.current!;
     // Snap the shadow box to a grid so shadow edges don't shimmer while walking.
-    const x = Math.round(THREE.MathUtils.clamp(live.sneha.x, 0, 21) * 2) / 2;
-    s.target.position.set(x, 1, -0.8);
-    s.position.set(x + day.dir[0] * 20, 1 + day.dir[1] * 20, -0.8 + day.dir[2] * 20);
+    const x = Math.round(Math.max(0, live.sneha.x) * 2) / 2;
+    const z = live.inside ? ROOM.z - 0.8 : -0.8;
+    s.target.position.set(x, 1, z);
+    s.position.set(x + day.dir[0] * 20, 1 + day.dir[1] * 20, z + day.dir[2] * 20);
   });
 
   return (
     <>
-      <fog attach="fog" args={[day.low, 17, 50]} />
+      <fog attach="fog" args={[day.low, 20, 66]} />
       <mesh ref={dome} frustumCulled={false}>
         <sphereGeometry args={[120, 32, 24]} />
         <shaderMaterial {...sky} uniforms={uniforms} side={THREE.BackSide} depthWrite={false} fog={false} />

@@ -21,6 +21,7 @@ export default function Home() {
         </nav>
       </header>
       <main>
+        <h1 className="sr">{profile.headline}</h1>
         <Words />
         {chapters.map((c) => (
           <section key={c.id} id={c.id} aria-label={c.title} style={{ height: `${c.length * 100}lvh` }} />

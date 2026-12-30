@@ -13,7 +13,7 @@ export default function Plain() {
     <main className="plain">
       <Link className="label solid" href="/">Back to the desk</Link>
       <h1>{profile.name}</h1>
-      <p className="lead">{profile.role}. I build full-stack AI products.</p>
+      <p className="lead">{profile.role}. I notice small, annoying problems and build the whole fix, from the database to the last button.</p>
       <p className="row">
         <a href={`mailto:${links.email}`}>{links.email}</a>
         <a href={links.resume}>Résumé</a>
