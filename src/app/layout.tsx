@@ -1,8 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { certificates, links, profile, studies } from "@/content/profile";
+import { early } from "@/lib/mode";
 import { site } from "@/lib/site";
-
 
 export const metadata: Metadata = {
   metadataBase: new URL(site),
@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image" },
 };
 
-export const viewport: Viewport = { themeColor: "#ffd9ac", viewportFit: "cover" };
+export const viewport: Viewport = { themeColor: "#10182f", viewportFit: "cover" };
 
 const person = {
   "@context": "https://schema.org",
@@ -23,13 +23,14 @@ const person = {
   url: site,
   alumniOf: studies[2].place,
   hasCredential: certificates,
-  sameAs: [links.github, links.linkedin, links.leetcode],
+  sameAs: [links.github, links.linkedin],
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" data-mode="night" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: early }} />
         <link rel="preload" href="/fonts/anek-latin.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
       </head>
       <body>

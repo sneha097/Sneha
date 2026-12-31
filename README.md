@@ -23,13 +23,15 @@ Open http://localhost:3000
 
 Home, Skills, Experience, Education, Projects (LIFE OS, PromptProof, WASRUK, Diva), Contact. The order, the length of each and where the Next button lands are all in `src/content/chapters.ts`. Move with the Next button, the menu, the arrow keys, a swipe or the wheel.
 
-On the PromptProof card, the site's own chatbot gets three questions with known answers, two of them traps, and is marked by the rules in `src/lib/prove.ts`.
+Every project card has something to play with (`src/components/play.tsx`): sort a note, judge a chatbot, throw rubbish in the right bin, breathe with a flower. On the PromptProof card, the site's own chatbot also gets three questions with known answers, two of them traps, and is marked by the rules in `src/lib/prove.ts`.
+
+The desk has two moods, Night shift and Chai break. Night is the default, and the choice is remembered in the browser.
 
 The words don't wait for the 3D, and without WebGL every section still works over a picture of the desk.
 
 ## Inside LIFE OS
 
-Scroll through the keyhole, or type your own note once you're in. `src/lib/almirah.ts` sorts it with a small copy of the idea behind LIFE OS's rules. It runs in the browser and saves nothing.
+Try a note on the card, then follow it through the keyhole. `src/lib/almirah.ts` sorts it with a small copy of the idea behind LIFE OS's rules. It runs in the browser and saves nothing.
 
 ## How it stays fast
 

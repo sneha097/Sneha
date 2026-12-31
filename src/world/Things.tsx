@@ -7,7 +7,7 @@ import { jobs, projects, studies } from "@/content/profile";
 import { live } from "@/lib/live";
 import { clamp, damp, mix, ramp } from "@/lib/motion";
 import { useWorld } from "@/lib/store";
-import { Block, Plate, brass } from "./bits";
+import { Block, Plate, Printed, brass } from "./bits";
 import { CORK_X, DIVA_X, MAIL_X, PROOF_X, STAIRS, WASTE_X, WORK_X } from "./layout";
 import { blobTexture, canvasTexture, colors, ink, noteTexture } from "./paint";
 import { seeded } from "./shapes";
@@ -68,7 +68,7 @@ function Calendar({ page: [month, year, place], color }: { page: readonly [strin
         <Block size={[4.2, 3.2, 0.1]} color="#e6d9bf" rough={0.9} />
         <mesh position-z={0.056} receiveShadow>
           <planeGeometry args={[4.08, 3.06]} />
-          <meshStandardMaterial map={map} roughness={0.85} />
+          <Printed map={map} glow={0.42} />
         </mesh>
         {Array.from({ length: 11 }, (_, i) => (
           <mesh key={i} position={[(i - 5) * 0.36, 1.6, -0.02]} rotation-y={Math.PI / 2} castShadow>
@@ -152,7 +152,7 @@ function Corkboard() {
         const y = 2.45 + (i % 2 ? -0.18 : 0.14);
         return (
           <group key={i} position={[x, y, 0.1]} rotation-z={[0.05, -0.04, 0.03, -0.05][i]}>
-            <mesh castShadow><planeGeometry args={[1.5, 1.35]} /><meshStandardMaterial map={map} roughness={0.9} side={THREE.DoubleSide} /></mesh>
+            <mesh castShadow><planeGeometry args={[1.5, 1.35]} /><Printed map={map} both /></mesh>
             <mesh position={[0, 0.55, 0.06]} castShadow><sphereGeometry args={[0.085, 16, 12]} /><meshStandardMaterial color={colors.red} roughness={0.3} /></mesh>
           </group>
         );
@@ -232,13 +232,23 @@ function Interrogation() {
   );
 }
 
-/** WASRUK: rubbish goes in the right bin, and coins come out. */
+/** WASRUK: four bins, like the ones on its own front page. Throw something in the right one and a coin drops. */
+const bins = [
+  { name: "PLASTIC", c: "#b24a7c" },
+  { name: "ORGANIC", c: "#5f8f2c" },
+  { name: "PAPER", c: "#2a83a8" },
+  { name: "E-WASTE", c: "#d85f24" },
+];
+const binX = (i: number) => (i - 1.5) * 1.62;
+
 function Bins() {
   const items = useRef<(THREE.Group | null)[]>([]);
   const coins = useRef<(THREE.Mesh | null)[]>([]);
+  const played = useRef({ id: 0, age: 9 });
+  const skin = useRef<THREE.MeshStandardMaterial>(null);
   const paper = useMemo(() => {
     const random = seeded(4);
-    const g = new THREE.IcosahedronGeometry(0.34, 2);
+    const g = new THREE.IcosahedronGeometry(0.3, 2);
     const p = g.attributes.position;
     const seen = new Map<string, number>();
     for (let i = 0; i < p.count; i++) {
@@ -250,45 +260,60 @@ function Bins() {
     g.computeVertexNormals();
     return g;
   }, []);
-  // two for the dry bin, two for the wet one
-  const throws = [{ to: 1.05, c: "#fbf7ee" }, { to: -1.25, c: "#e8b63a" }, { to: 1.05, c: "#8fb7d8" }, { to: -1.25, c: "#7aa24a" }];
+  const shades = ["#e9a9c9", "#e8b63a", "#fbf7ee", "#59636e"];
 
-  useFrame(() => {
+  useFrame((_, dt) => {
     const p = through(WASTE);
     if (p === 0) return;
-    items.current.forEach((g, i) => {
-      const t = clamp((p - 0.3 - i * 0.11) / 0.17);
-      const { to } = throws[i];
-      g!.position.set(mix(3.1, to, t), mix(0.9, 2.3, t) + Math.sin(t * Math.PI) * 1.9 - (t > 0.92 ? 0.8 : 0), mix(1.6, 0, t));
-      g!.rotation.set(t * 9, t * 5, 0);
-      g!.visible = t > 0 && t < 1;
-    });
+    const { toss, coins: won } = useWorld.getState();
+    const fly = (g: THREE.Group, bin: number, t: number, bounce: boolean) => {
+      const x = binX(bin);
+      // A wrong throw hits the rim and comes back out.
+      const back = bounce ? ramp(t, 0.62, 1) : 0;
+      const go = bounce ? clamp(t / 0.62) : t;
+      g.visible = t > 0 && t < 1;
+      g.position.set(mix(3.6, x, go) + back * 0.9, mix(0.9, 2.15, go) + Math.sin(go * Math.PI) * 1.7 - (go > 0.92 && !bounce ? 0.8 : 0) + Math.sin(back * Math.PI) * 0.8 - back * 1.9, mix(1.9, 0, go) + back * 1.7);
+      g.rotation.set(t * 9, t * 5, 0);
+    };
+    items.current.forEach((g, i) => i < 4 && fly(g!, i, clamp((p - 0.3 - i * 0.11) / 0.17), false));
+    const mine = played.current;
+    if (toss && toss.id !== mine.id) {
+      mine.id = toss.id;
+      mine.age = 0;
+      skin.current!.color.set(toss.color);
+    }
+    mine.age += Math.min(dt, 0.05);
+    if (toss) fly(items.current[4]!, toss.bin, clamp(mine.age / (toss.ok ? 0.75 : 1.1)), !toss.ok);
     coins.current.forEach((m, i) => {
-      const t = ramp(p, 0.44 + i * 0.045, 0.52 + i * 0.045);
-      m!.visible = t > 0;
-      m!.position.y = mix(4.5, 0.08 + i * 0.15, t);
+      const auto = i < 3 ? ramp(p, 0.5 + i * 0.08, 0.6 + i * 0.08) : 0;
+      const earned = i - 3 < won - 1 || (i - 3 === won - 1 && mine.age > 0.6) ? 1 : 0;
+      const to = i < 3 ? auto : earned;
+      const home = 0.08 + i * 0.14;
+      if (i < 3) m!.position.y = mix(4.5, home, auto);
+      else m!.position.y = to ? damp(m!.position.y, home, 9, Math.min(dt, 0.05)) : 4;
+      m!.visible = to > 0;
     });
   });
 
   return (
     <group position-z={-2}>
-      {[{ x: -1.25, c: "#2f7d4a", n: "WET" }, { x: 1.05, c: "#2a5f9e", n: "DRY" }].map((b) => (
-        <group key={b.n} position-x={b.x}>
-          <mesh position-y={1.15} castShadow receiveShadow><cylinderGeometry args={[0.98, 0.78, 2.3, 48, 1, true]} /><meshStandardMaterial color={b.c} roughness={0.45} side={THREE.DoubleSide} /></mesh>
-          <mesh position-y={0.05} rotation-x={-Math.PI / 2}><circleGeometry args={[0.8, 40]} /><meshStandardMaterial color="#12161c" /></mesh>
-          <mesh position-y={2.3} rotation-x={Math.PI / 2} castShadow><torusGeometry args={[0.99, 0.07, 12, 60]} /><meshStandardMaterial color={b.c} roughness={0.4} /></mesh>
-          <Plate text={b.n} w={1} h={0.5} at={[0, 1.3, 0.94]} turn={[0.08, 0, 0]} back="#fff6e6" />
+      {bins.map((b, i) => (
+        <group key={b.name} position-x={binX(i)}>
+          <mesh position-y={1.02} castShadow receiveShadow><cylinderGeometry args={[0.74, 0.58, 2.04, 40, 1, true]} /><meshStandardMaterial color={b.c} roughness={0.45} side={THREE.DoubleSide} /></mesh>
+          <mesh position-y={0.05} rotation-x={-Math.PI / 2}><circleGeometry args={[0.6, 32]} /><meshStandardMaterial color="#12161c" /></mesh>
+          <mesh position-y={2.04} rotation-x={Math.PI / 2} castShadow><torusGeometry args={[0.75, 0.06, 12, 48]} /><meshStandardMaterial color={b.c} roughness={0.4} /></mesh>
+          <Plate text={b.name} w={1.02} h={0.36} at={[0, 1.2, 0.71]} turn={[0.08, 0, 0]} back="#fff6e6" />
         </group>
       ))}
-      {throws.map((t, i) => (
+      {Array.from({ length: 5 }, (_, i) => (
         <group key={i} ref={(g) => void (items.current[i] = g)} visible={false}>
-          <mesh geometry={paper} castShadow><meshStandardMaterial color={t.c} roughness={0.9} flatShading /></mesh>
+          <mesh geometry={paper} castShadow><meshStandardMaterial ref={i === 4 ? skin : undefined} color={shades[i] ?? "#fff"} roughness={0.9} flatShading /></mesh>
         </group>
       ))}
       {Array.from({ length: 9 }, (_, i) => (
-        <mesh key={i} ref={(m) => void (coins.current[i] = m)} position={[-3.1 + (i % 2) * 0.05, 0.08, 1]} castShadow visible={false}>
-          <cylinderGeometry args={[0.46, 0.46, 0.13, 40]} />
-          <meshStandardMaterial color="#e9b23c" metalness={0.75} roughness={0.32} />
+        <mesh key={i} ref={(m) => void (coins.current[i] = m)} position={[0.05 * (i % 2) - 0.1, 0.08, 1.7]} castShadow visible={false}>
+          <cylinderGeometry args={[0.44, 0.44, 0.12, 40]} />
+          <meshStandardMaterial color="#e9b23c" emissive="#8a5a10" emissiveIntensity={0.4} metalness={0.75} roughness={0.32} />
         </mesh>
       ))}
     </group>
@@ -320,7 +345,10 @@ function Plant() {
       g!.scale.setScalar(Math.max(0.001, ramp(grown, 0.15 + i * 0.13, 0.4 + i * 0.13)));
       g!.rotation.z = 0.45 + Math.sin(clock.elapsedTime * 1.3 + i) * 0.05;
     });
-    flower.current!.scale.setScalar(Math.max(0.001, ramp(p, 0.68, 0.84)));
+    // In for four seconds, out for four.
+    const { breath: began } = useWorld.getState();
+    const breath = began === null ? 0 : 0.5 - Math.cos(((performance.now() - began) / 4000) * Math.PI) / 2;
+    flower.current!.scale.setScalar(Math.max(0.001, ramp(p, 0.68, 0.84)) * (1 + breath * 0.55));
     flower.current!.rotation.z = Math.sin(clock.elapsedTime * 0.9) * 0.08;
   });
   const top = curve.getPoint(1);
@@ -377,9 +405,9 @@ function Envelope() {
     <group position-z={-2} rotation-x={-0.1}>
       <Block size={[4.5, 2.9, 0.06]} at={[0, 1.5, -0.12]} color="#e2cfa9" rough={0.9} />
       <group ref={letter} position={[0, 1.55, -0.05]}>
-        <mesh castShadow><planeGeometry args={[3.7, 2]} /><meshStandardMaterial map={hello} roughness={0.9} side={THREE.DoubleSide} /></mesh>
+        <mesh castShadow><planeGeometry args={[3.7, 2]} /><Printed map={hello} both /></mesh>
       </group>
-      <mesh position={[0, 1.5, 0]} castShadow receiveShadow><planeGeometry args={[4.5, 2.9]} /><meshStandardMaterial map={front} roughness={0.9} /></mesh>
+      <mesh position={[0, 1.5, 0]} castShadow receiveShadow><planeGeometry args={[4.5, 2.9]} /><Printed map={front} glow={0.22} /></mesh>
       <group ref={flap} position={[0, 2.95, 0.02]}>
         <mesh geometry={triangle} castShadow><meshStandardMaterial color="#f3dfb8" roughness={0.9} side={THREE.DoubleSide} /></mesh>
         <mesh position={[0, -1.5, 0.03]} rotation-x={Math.PI / 2}><cylinderGeometry args={[0.27, 0.29, 0.07, 32]} /><meshStandardMaterial color={colors.red} roughness={0.35} /></mesh>
@@ -400,7 +428,7 @@ export function Things() {
       <Zone x={STAIRS[1].x} reach={21} floor={[13, 5.4]}><Stairs /></Zone>
       <Zone x={CORK_X} reach={20} floor={[9.5, 3.4]}><Corkboard /></Zone>
       <Zone x={PROOF_X} floor={[9, 5.6]}><Interrogation /></Zone>
-      <Zone x={WASTE_X} floor={[7, 4]}><Bins /></Zone>
+      <Zone x={WASTE_X} floor={[8.4, 4]}><Bins /></Zone>
       <Zone x={DIVA_X} floor={[4, 3.8]}><Plant /></Zone>
       <Zone x={MAIL_X} floor={[6.4, 2.6]}><Envelope /></Zone>
     </>

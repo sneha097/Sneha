@@ -75,7 +75,7 @@ export function Rig() {
     const human: Shot = slim ? [2, 36, 22, 2, 0, -3] : [7, 29, 17, 6.5, 0, -3.5];
     const wake: Shot = slim ? [-3.6, 2.6, 7.4, -3.2, 1.7, -2] : [-5.6, 2.2, 3.4, -3.4, 1.7, -2.1];
     const follow: Shot = slim ? [-0.6, 2.9, 10, -0.4, 1.6, -2] : [-0.4, 2.9, 5.4, 0.4, 1.8, -2.2];
-    const hero: Shot = slim ? [-0.15, 1.9, 15, -0.15, 1.15, -2] : [0.9, 1.25, 7.4, 1.15, 1.32, -2.1];
+    const hero: Shot = slim ? [-0.15, 1.9, 15, -0.15, 0.7, -2] : [0.9, 1.6, 8.9, 1.15, 0.35, -2.1];
     const x = live.sneha.x;
     const walk: Shot = slim ? [x - 0.6, 2.6, 9, x + 1.2, 0.9, -1.5] : [x - 1.6, 2.5, 7.4, x + 1.7, 0.95, -1.8];
     const lean = clamp((x - BOARD.x) / (BOARD.w / 2), -1, 1);
@@ -97,7 +97,7 @@ export function Rig() {
     const study = show(slim ? stair : STAIRS[1].x + 0.3, slim ? 2.1 : 2, slim ? 9 : 10.8, 1.6);
     const cork = show(CORK_X, 2.5, 9.6, 2.6);
     const proof = show(PROOF_X, 2.3, 9.2, 2.6);
-    const waste = show(WASTE_X, 1.7, 9.2);
+    const waste = show(WASTE_X, 1.7, 10.2, 1.8);
     const diva = show(DIVA_X, 2.1, 9);
     const mail = show(MAIL_X, 2.2, 9.6);
 

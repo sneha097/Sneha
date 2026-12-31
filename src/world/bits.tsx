@@ -1,7 +1,8 @@
 "use client";
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
+import { useGlow } from "./glow";
 import { plateTexture, colors } from "./paint";
 
 type XYZ = [number, number, number];
@@ -19,12 +20,19 @@ export function Block({ size, at, turn, color, rough = 0.4, metal = 0, r = 0.04,
   );
 }
 
+/** Printed paper or paint that glows softly at night, so words stay readable. */
+export function Printed({ map, rough = 0.88, glow = 0.55, both = false }: { map: THREE.Texture; rough?: number; glow?: number; both?: boolean }) {
+  const material = useRef<THREE.MeshStandardMaterial>(null);
+  useGlow(material, glow);
+  return <meshStandardMaterial ref={material} map={map} emissive="#ffffff" emissiveMap={map} emissiveIntensity={0} roughness={rough} side={both ? THREE.DoubleSide : THREE.FrontSide} polygonOffset polygonOffsetFactor={-2} />;
+}
+
 export function Plate({ text, w, h, at, turn, back = "#f0b23f", front }: { text: string; w: number; h: number; at?: XYZ; turn?: XYZ; back?: string; front?: string }) {
   const map = useMemo(() => plateTexture(text, w, h, back, front), [text, w, h, back, front]);
   return (
     <mesh position={at} rotation={turn} receiveShadow>
       <planeGeometry args={[w, h]} />
-      <meshStandardMaterial map={map} roughness={0.55} polygonOffset polygonOffsetFactor={-2} />
+      <Printed map={map} rough={0.55} />
     </mesh>
   );
 }

@@ -1,20 +1,20 @@
 "use client";
-import { useState } from "react";
-import { chapters, CONTACT, DIVA, HELLO, isProject, KEYS, LIFE, PROJECTS, PROOF, STUDY, WORK } from "@/content/chapters";
+import { useEffect } from "react";
+import { chapters, CONTACT, DIVA, HELLO, isProject, KEYS, LIFE, PROJECTS, PROOF, STUDY, WASTE, WORK } from "@/content/chapters";
 import { stations } from "@/content/lifeos";
-import { certificates, jobs, links, profile, projects, studies } from "@/content/profile";
-import { ROW, skills } from "@/content/skills";
-import { prove, type Result, tests } from "@/lib/prove";
-import { goTo, place } from "@/lib/scroll";
+import { certificates, jobs, links, profile, projects, studies, wins } from "@/content/profile";
+import { ROW, rows, skills } from "@/content/skills";
+import { goTo } from "@/lib/scroll";
 import { useWorld } from "@/lib/store";
+import { Breathe, Judge, KeepIt, Sort } from "./play";
 
-const rows = ["What you see", "What makes it work", "Where it's kept", "How it ships"];
 const numberOf = (id: string) => chapters.findIndex((c) => c.id === id);
+const games: Record<number, () => React.ReactNode> = { [LIFE]: KeepIt, [PROOF]: Judge, [WASTE]: Sort, [DIVA]: Breathe };
 
-/** A paper card. One is on screen at a time, and it always says which section it belongs to. */
-function Card({ on, label, className = "", children }: { on: boolean; label: string; className?: string; children: React.ReactNode }) {
+/** A card. One is on screen at a time, and it always says which section it belongs to. */
+function Card({ on, label, children }: { on: boolean; label: string; children: React.ReactNode }) {
   return (
-    <section className={`words card ${className}`} data-on={on} aria-label={label}>
+    <section className="words card" data-on={on} aria-label={label}>
       <p className="section">{label}</p>
       {children}
     </section>
@@ -25,7 +25,15 @@ function Card({ on, label, className = "", children }: { on: boolean; label: str
 export function Words() {
   const { chapter, leaving, skill, line, station, part, flat } = useWorld();
   const now = skills[skill];
+  const row = Math.floor(skill / ROW);
   const stop = stations[Math.max(0, station)];
+
+  // PromptProof's free servers take a minute to wake, so call them before anyone clicks.
+  const near = isProject(chapter) || chapter === PROJECTS;
+  useEffect(() => {
+    if (near) fetch("/api/wake", { method: "POST" }).catch(() => undefined);
+  }, [near]);
+
   return (
     <>
       <div className="words hello" data-on={!leaving} aria-hidden={chapter !== HELLO}>
@@ -34,17 +42,23 @@ export function Words() {
           <b key={line}>{profile.lines[line].say}</b>
         </p>
         <p>{profile.intro}</p>
+        <p className="quick"><a href="/plain">In a hurry? Everything on one page</a></p>
       </div>
 
       {flat ? (
         <Card on={chapter === KEYS} label="Skills">
-          <p>{skills.map((s) => s.name).join(", ")}</p>
+          {rows.map((r, i) => <p key={r.name}><b>{r.name}:</b> {skills.slice(i * ROW, (i + 1) * ROW).map((s) => s.name).join(", ")}</p>)}
         </Card>
       ) : (
-        <div className="words skill" data-on={chapter === KEYS} aria-hidden>
-          <p><i className="tag">Skills</i> {rows[Math.floor(skill / ROW)]}</p>
+        <div className="words skill" data-on={chapter === KEYS}>
+          <p><i className="tag">Skills</i> {rows[row].line}</p>
           <strong key={skill}>{now.name}</strong>
           <p>Used in {now.usedIn}</p>
+          <div className="steps">
+            {rows.map((r, i) => (
+              <button key={r.name} aria-pressed={row === i} onClick={() => goTo(KEYS, (i * ROW + 0.4) / skills.length)}>{r.name}</button>
+            ))}
+          </div>
         </div>
       )}
 
@@ -62,15 +76,21 @@ export function Words() {
         {[...studies].reverse().map((e, i) => (
           <article key={e.title} data-now={part === studies.length - 1 - i}>
             <h2>{e.title}</h2>
-            <h3>{e.place} <span>{e.when}</span></h3>
-            <p><b>{e.score}</b></p>
+            <h3>{e.place} <span>{e.when}</span> <b>{e.score}</b></h3>
           </article>
         ))}
-        <p className="extra">Certified: {certificates.join(", ")}</p>
+        <div className="extra">
+          <h2>Also</h2>
+          <ul className="facts">
+            {wins.map((w) => <li key={w}>{w}</li>)}
+            <li>Certified: {certificates.join(" and ")}</li>
+          </ul>
+        </div>
       </Card>
 
       <Card on={chapter === PROJECTS} label="Projects">
         <h2>Four things I built</h2>
+        <p>Each one has something to play with.</p>
         <ol className="list">
           {projects.map((p) => (
             <li key={p.id}>
@@ -83,31 +103,39 @@ export function Words() {
         </ol>
       </Card>
 
-      {projects.map((p, i) => (
-        <Card key={p.id} on={isProject(chapter) && chapter === numberOf(p.id) && station < 0} label={`Project ${i + 1} of ${projects.length}`}>
-          <h2>{p.name}</h2>
-          <p>{p.summary}</p>
-          <p className="stack">{p.stack.join(" · ")}</p>
-          {numberOf(p.id) === PROOF && <Proof />}
-          <p className="links">
-            {numberOf(p.id) === LIFE && !flat && (
-              <button className="solid" onClick={() => {
-                goTo(LIFE, 0.205, true);
-                useWorld.getState().set({ touring: true, tourEnd: place(LIFE, 0.93) });
-              }}>
-                See how it works
-              </button>
+      {projects.map((p, i) => {
+        const mine = numberOf(p.id);
+        const Game = games[mine];
+        return (
+          <Card key={p.id} on={chapter === mine && station < 0} label={`Project ${i + 1} of ${projects.length}`}>
+            <h2>{p.name}</h2>
+            <p>{p.summary}</p>
+            {chapter === mine && <Game />}
+            {p.facts.length > 0 && (
+              <details>
+                <summary>What&apos;s under the hood</summary>
+                <ul className="facts">{p.facts.map((f) => <li key={f}>{f}</li>)}</ul>
+              </details>
             )}
-            <a className={numberOf(p.id) >= PROOF && numberOf(p.id) <= DIVA ? "solid" : ""} href={p.live} target="_blank" rel="noopener">Open {p.name}</a>
-            {p.code && <a href={p.code} target="_blank" rel="noopener">Code</a>}
-          </p>
-        </Card>
-      ))}
+            <p className="stack">{p.stack.join(" · ")}</p>
+            <p className="links">
+              {p.live && <a className="solid" href={p.live} target="_blank" rel="noopener">Open {p.name}</a>}
+              <a className={p.live ? "" : "solid"} href={p.code} target="_blank" rel="noopener">Read the code</a>
+            </p>
+            {p.tip && <p className="tip">{p.tip}</p>}
+          </Card>
+        );
+      })}
 
-      <div className="words skill stop" data-on={chapter === LIFE && station >= 0} aria-hidden={station < 0}>
-        <p><i className="tag">Project 1: LIFE OS</i> How it works, {Math.max(0, station) + 1} of {stations.length}</p>
+      <div className="words skill stop" data-on={chapter === LIFE && station >= 0}>
+        <p><i className="tag">Project 1: LIFE OS</i> The journey of one note</p>
         <strong key={station}>{stop.word}</strong>
         <p>{stop.line}</p>
+        <div className="steps">
+          {stations.map((s, i) => (
+            <button key={s.name} aria-pressed={station === i} onClick={() => { useWorld.getState().set({ touring: false }); goTo(LIFE, 0.2 + ((i + 0.55) / stations.length) * 0.72, true); }}>{i + 1}. {s.name}</button>
+          ))}
+        </div>
       </div>
 
       <Card on={chapter === CONTACT} label="Contact">
@@ -117,59 +145,10 @@ export function Words() {
           <a className="solid" href={`mailto:${links.email}`}>{links.email}</a>
           <a href={links.linkedin} target="_blank" rel="noopener">LinkedIn</a>
           <a href={links.github} target="_blank" rel="noopener">GitHub</a>
-          <a href={links.leetcode} target="_blank" rel="noopener">LeetCode</a>
           <a href={links.resume} target="_blank" rel="noopener">Résumé</a>
+          <a href={links.source} target="_blank" rel="noopener">Code of this site</a>
         </p>
       </Card>
     </>
-  );
-}
-
-/** Puts three questions to this site's own chatbot, right here, and marks the answers. */
-function Proof() {
-  const [results, setResults] = useState<Result[]>([]);
-  const [busy, setBusy] = useState(false);
-
-  async function start() {
-    const { set } = useWorld.getState();
-    const marks: (boolean | "asking" | null)[] = tests.map(() => null);
-    const got: Result[] = [];
-    setBusy(true);
-    setResults([]);
-    for (let i = 0; i < tests.length; i++) {
-      marks[i] = "asking";
-      set({ marks: [...marks] });
-      // A short pause, so the lamp has time to swing even when the answer is instant.
-      const [r] = await Promise.all([prove(i), new Promise((done) => setTimeout(done, 900))]);
-      marks[i] = r.ok;
-      got.push(r);
-      set({ marks: [...marks] });
-      setResults([...got]);
-    }
-    setBusy(false);
-  }
-
-  const passed = results.filter((r) => r.ok).length;
-  return (
-    <div className="proof">
-      <button className="run" disabled={busy} onClick={start}>
-        {busy ? `Asking question ${Math.min(results.length + 1, tests.length)} of ${tests.length}` : results.length ? "Question it again" : "Question this site's chatbot"}
-      </button>
-      <ol aria-live="polite">
-        {results.map((r, i) => (
-          <li key={i} data-ok={r.ok}>
-            <b>{r.ok ? "Pass" : "Fail"}</b>
-            <div>
-              <p>{tests[i].ask}</p>
-              <p className="reply">{r.reply}</p>
-              <small>{tests[i].rule}. {r.ms} ms, {r.ai ? "answered by Gemini" : "answered in the browser"}</small>
-            </div>
-          </li>
-        ))}
-      </ol>
-      {results.length === tests.length && !busy && (
-        <p><b>{passed} of {tests.length} passed.</b> This is a pocket version. PromptProof runs full sets of questions and keeps the scores.</p>
-      )}
-    </div>
   );
 }

@@ -24,8 +24,17 @@ type State = {
   tourEnd: number | null;
   /** which line of the headline is showing */
   line: number;
-  /** the light on the desk. Empty means the visitor's own time of day */
-  light: LightName | null;
+  /** the light on the desk */
+  light: LightName;
+  /** the Sneh-AI panel is open, so the cards make room */
+  panel: boolean;
+  /** how many notes were tried on the LIFE OS card */
+  tries: number;
+  /** WASRUK: the last thing thrown, which bin it went to, and the coins so far */
+  toss: { id: number; bin: number; color: string; ok: boolean } | null;
+  coins: number;
+  /** Diva: when the breathing began, or nothing */
+  breath: number | null;
   /** the last thing Sneha was asked to do */
   act: { move: Move; id: number } | null;
   /** Sneh-AI is answering, so Sneha talks with her hands */
@@ -50,7 +59,12 @@ export const useWorld = create<State>((set) => ({
   touring: false,
   tourEnd: null,
   line: 0,
-  light: null,
+  light: "night",
+  panel: false,
+  tries: 0,
+  toss: null,
+  coins: 0,
+  breath: null,
   act: null,
   talking: false,
   note: firstNote,

@@ -5,7 +5,8 @@ export const links = {
   email: "snehasinghaug09@gmail.com",
   github: "https://github.com/sneha097",
   linkedin: "https://www.linkedin.com/in/sneha-singh-b9b52723b/",
-  leetcode: "https://leetcode.com/u/Sneha__9/",
+  /** the code of this website */
+  source: "https://github.com/sneha097/Sneha",
 } as const;
 
 export const profile = {
@@ -22,58 +23,78 @@ export const profile = {
     { say: "Then there's chai.", note: "chai o'clock" },
   ],
   intro:
-    "I'm a software engineer in Pune, and I like building the whole thing, from the database to the last button. On this desk, I'm two centimetres tall.",
+    "I'm a software engineer at Infosys, Pune. I build whole products: Java and Spring Boot, React and Next.js, Postgres, and AI that gets checked. On this desk, I'm two centimetres tall.",
 } as const;
 
 export type Project = {
   id: string;
   name: string;
-  live: string;
-  code?: string;
+  /** leave out until the live site is good enough to show */
+  live?: string;
+  code: string;
   /** a few words for the list */
   tagline: string;
   summary: string;
   stack: string[];
+  /** things a visitor can check in the code */
+  facts: string[];
+  /** said next to the live link */
+  tip?: string;
 };
 
 export const projects: Project[] = [
   {
     id: "life-os",
     name: "LIFE OS",
-    tagline: "One place for everything you'd forget",
+    tagline: "Stop texting yourself. Write it once, just ask later",
     live: "https://lifegrid-os.vercel.app",
+    code: "https://github.com/sneha097/Life-OS",
     summary:
-      "One almirah for the things people scatter across chats, notes and diaries. You write in English or Hinglish, it puts each thing on the right shelf, and you ask for it later. Passwords are encrypted on your device before they are saved.",
-    stack: ["Supabase", "Gemini", "Upstash", "Vercel"],
+      "For everyone who keeps a \"notes to self\" chat. Write one line, in English or Hinglish, and it lands on the right shelf. Later, you just ask.",
+    stack: ["Next.js", "TypeScript", "Supabase", "Postgres", "pgvector", "Gemini"],
+    facts: [
+      "My own rules read messages first. On a test set of 108 English and Hinglish lines, they get every one right without AI.",
+      "Passwords and diary pages are encrypted on your device with AES-GCM. The server only stores scrambled bytes.",
+      "Search matches words and meaning, and only answers from your own notes.",
+      "270 automated tests, including one that checks no user can read another's data.",
+    ],
+    tip: "No sign-up: press \"Explore with sample data\".",
   },
   {
     id: "promptproof",
     name: "PromptProof",
     tagline: "Catches chatbots that make things up",
     live: "https://promptproof.vercel.app",
+    code: "https://github.com/sneha097/PromptProof",
     summary:
-      "Checks whether an AI chatbot is telling the truth. It asks questions with known answers, trick questions included, and scores every reply.",
-    stack: ["Java", "Spring Boot", "React", "TypeScript", "PostgreSQL", "pgvector"],
+      "Checks whether an AI chatbot is telling the truth. It asks questions with known answers, trick ones included, and marks every reply.",
+    stack: ["Java 21", "Spring Boot", "React", "TypeScript", "PostgreSQL", "Docker"],
+    facts: [
+      "Cheap exact checks run first. An AI judge only steps in where the wording can vary.",
+      "The judge isn't trusted by default. It had to agree with 20 answers I marked by hand first.",
+      "A busy AI provider counts as an error, not a wrong answer, so the scores stay honest.",
+      "162 automated tests. A failing build never reaches the live site.",
+    ],
+    tip: "Its free servers nap. This page has started waking them, so give it a minute.",
   },
   {
     id: "wasruk",
     name: "WASRUK",
-    tagline: "Makes sorting rubbish a game",
+    tagline: "Sort your waste, earn something back",
     live: "https://wasruk-nu.vercel.app/",
     code: "https://github.com/sneha097/Wasruk",
-    summary:
-      "Makes waste segregation a game, with WCoins, dashboards and impact tracking.",
-    stack: ["React", "Node.js", "MongoDB", "AWS"],
+    summary: "A website for getting sorted waste picked up and rewarded. A team project with Satyendra Singh.",
+    stack: ["React", "React Router", "CSS"],
+    facts: [],
   },
   {
     id: "diva",
     name: "Diva",
-    tagline: "A supportive space for women",
-    live: "https://sneha097.github.io/SHE/",
+    tagline: "Workouts in AR and calm in VR, for women",
     code: "https://github.com/sneha097/SHE",
-    summary:
-      "A supportive space for women: wellness tracking, community, health resources and emergency help.",
-    stack: ["React", "Node.js", "MongoDB", "Tailwind"],
+    summary: "A women's wellness idea with AR-guided workouts, VR meditation and period tracking. A 2023 team project with Saumya Sinha.",
+    stack: ["HTML", "CSS", "JavaScript", "Unity"],
+    facts: [],
   },
 ];
 
@@ -102,3 +123,10 @@ export const studies = [
 ] as const;
 
 export const certificates = ["AWS Cloud Practitioner", "Java Full Stack, Wipro"] as const;
+
+/** From the résumé. */
+export const wins = [
+  "First place in 5+ hackathons",
+  "Rank 239 of 10,000+ in GeeksforGeeks Weekly Contest 163",
+  "Led the web team at Kinesis Technical Society and mentored 20+ students",
+] as const;

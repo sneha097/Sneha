@@ -12,6 +12,7 @@ import { Light } from "./Light";
 import { NameKeys } from "./NameKeys";
 import { ALMIRAH, FILM_END } from "./layout";
 import { fontReady } from "./paint";
+import { Night } from "./Night";
 import { Rig } from "./Rig";
 import { Runway } from "./Runway";
 import { Sneha } from "./Sneha";
@@ -122,6 +123,7 @@ function Scene({ shadows }: { shadows: number }) {
       <Rig />
       <Room when={(inside) => !inside}>
         <Desk />
+        <Night />
         <Near from={-99} to={29}>
           <KeyCity />
           <NameKeys />

@@ -18,7 +18,7 @@ export type Action =
 export const places: Record<string, number> = Object.fromEntries(chapters.map((c, i) => [c.id, i]));
 
 export const doors: Record<string, { label: string; href: string }> = {
-  ...Object.fromEntries(projects.map((p) => [p.id, { label: `Open ${p.name}`, href: p.live }])),
+  ...Object.fromEntries(projects.map((p) => [p.id, p.live ? { label: `Open ${p.name}`, href: p.live } : { label: `See the code of ${p.name}`, href: p.code }])),
   resume: { label: "Open the résumé", href: links.resume },
   email: { label: "Write to her", href: `mailto:${links.email}` },
   linkedin: { label: "Open LinkedIn", href: links.linkedin },
@@ -59,10 +59,10 @@ export function isAction(a: unknown): a is Action {
 }
 
 const orders: [RegExp, Action, string][] = [
-  [/\b(night|dark|raat|lights? off)\b/, { light: "night" }, "Night it is. The keys glow, just for you."],
+  [/\b(night|dark|raat|lights? off|night shift)\b/, { light: "night" }, "Night it is. The keys glow, just for you."],
   [/\b(evening|sunset|shaam)\b/, { light: "evening" }, "Golden hour."],
   [/\b(morning|sunrise|subah)\b/, { light: "morning" }, "Good morning, desk."],
-  [/\b(day|daytime|afternoon|bright|lights? on)\b/, { light: "afternoon" }, "Lights up."],
+  [/\b(day|daytime|afternoon|bright|light mode|chai break|lights? on)\b/, { light: "afternoon" }, "Lights up."],
   [/\b(dance|naach|nacho|party)\b/, { sneha: "dance" }, "You asked for it."],
   [/\b(jump|hop|kudo)\b/, { sneha: "jump" }, "Mind the keys."],
   [/\bwave\b/, { sneha: "wave" }, "Hello from down here."],

@@ -132,7 +132,7 @@ const spots = {
   door: at(ALMIRAH.x - 2.2, 0.7),
   out: at(ALMIRAH.x - 0.35, 1.5),
   proof: at(PROOF_X + 2.7, 0.2),
-  waste: at(WASTE_X + 3.3, 0.2),
+  waste: at(WASTE_X + 3.15, 0.9),
   diva: at(DIVA_X + 2.1, 0.2),
   mail: at(MAIL_X + 2.4, 0.4),
 };

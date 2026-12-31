@@ -73,6 +73,10 @@ export function Runway() {
       lit.current[i] = damp(lit.current[i], on ? 1 : 0, 11, step);
       parts[i].cap.color.lerpColors(parts[i].dull, parts[i].full, lit.current[i]);
       parts[i].word.color.lerpColors(parts[i].dullInk, parts[i].fullInk, lit.current[i]);
+      parts[i].cap.emissive.copy(parts[i].cap.color);
+      parts[i].cap.emissiveIntensity = live.night * (0.1 + 0.34 * lit.current[i]);
+      parts[i].word.emissive.copy(parts[i].word.color);
+      parts[i].word.emissiveIntensity = live.night * 0.6;
     });
   });
 

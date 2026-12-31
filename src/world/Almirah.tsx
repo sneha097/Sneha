@@ -3,7 +3,7 @@ import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
 import * as THREE from "three";
 import { LIFE } from "@/content/chapters";
-import { sortNote } from "@/lib/almirah";
+import { outcome, type Shelf, sortNote } from "@/lib/almirah";
 import { live } from "@/lib/live";
 import { clamp, damp, mix, ramp } from "@/lib/motion";
 import { useWorld } from "@/lib/store";
@@ -15,6 +15,14 @@ import { seeded } from "./shapes";
 const W = 4.2;
 const H = 6.4;
 const D = 1.9;
+/** where a note lands, for each kind of thing */
+const spots: Record<Shelf, [number, number, number]> = {
+  shelf: [ALMIRAH.x - 0.3, 3.75, ALMIRAH.z + 1],
+  money: [ALMIRAH.x + 1.05, 1.5, ALMIRAH.z + 1.5],
+  bills: [ALMIRAH.x - 1.05, 1.5, ALMIRAH.z + 1.5],
+  diary: [ALMIRAH.x + 1.05, 2.3, ALMIRAH.z + 0.75],
+  locker: [ALMIRAH.x - 0.95, 2.3, ALMIRAH.z + 1.1],
+};
 
 /** The cupboard every Indian home has. It opens by itself when Sneha arrives. */
 export function Almirah() {
@@ -24,6 +32,8 @@ export function Almirah() {
   const lamp = useRef<THREE.PointLight>(null);
   const flyer = useRef<THREE.Mesh>(null);
   const open = useRef(0);
+  const tried = useRef({ n: 0, age: 9 });
+  const spin = useRef(0);
   const text = useWorld((s) => s.note);
   const note = useTexture(() => noteTexture(text, 1.5, 0.95), [text]);
   const shadow = useMemo(blobTexture, []);
@@ -50,13 +60,32 @@ export function Almirah() {
       f.rotation.set(-0.25 * (1 - t), Math.sin(t * 6) * 0.4 * (1 - t), Math.sin(t * 9) * 0.25 * (1 - t));
       f.scale.setScalar(mix(0.75, 0.16, clamp(t * t)));
     }
-    dial.current!.rotation.y = chapter === LIFE ? ramp(local, 0.12, IN) * 5 : 5;
+    // On the card outside, every note a visitor tries flies to its own shelf.
+    const { note: said, tries } = useWorld.getState();
+    const seen = tried.current;
+    if (seen.n !== tries) {
+      seen.n = tries;
+      seen.age = 0;
+    }
+    seen.age += dt;
+    const trying = tries > 0 && chapter === LIFE && local < IN && t === 0;
+    const place = outcome(said).shelf;
+    if (trying && seen.age < 1.1) {
+      const k = ramp(seen.age, 0, 0.95);
+      const to = place ? spots[place] : [ALMIRAH.x + 1.2, 0.2, 3.4];
+      f.visible = true;
+      f.position.set(mix(ALMIRAH.x - 2.2, to[0], k), mix(1, to[1], k) + Math.sin(k * Math.PI) * 1.3, mix(1.6, to[2], k));
+      f.rotation.set(-0.2, Math.sin(k * 6) * 0.4 * (1 - k), Math.sin(k * 9) * 0.3 * (1 - k));
+      f.scale.setScalar(mix(0.8, 0.45, k));
+    }
+    spin.current = damp(spin.current, trying && place === "locker" ? tries * 2.6 : 0, 4, dt);
+    dial.current!.rotation.y = spin.current + chapter === LIFE ? ramp(local, 0.12, IN) * 5 : 5;
 
     // Back outside, the drawer that now holds the note slides open.
     const shelf = sortNote(useWorld.getState().note);
-    const back = chapter > LIFE || (chapter === LIFE && local > OUT);
+    const back = chapter > LIFE || (chapter === LIFE && local > OUT) || (trying && seen.age > 0.35);
     drawers.current.forEach((d, i) => {
-      const mine = shelf === "bills" ? i === 0 : i === 1;
+      const mine = i === 0 ? shelf === "bills" : trying ? shelf === "money" : shelf !== "bills";
       d!.position.z = damp(d!.position.z, back && mine ? 0.9 : 0, 5, dt);
     });
   });

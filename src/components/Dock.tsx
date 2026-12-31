@@ -8,7 +8,7 @@ import { useTour } from "@/lib/useTour";
 const step = (by: number) => {
   const { chapter, set } = useWorld.getState();
   const to = chapter + by;
-  set({ touring: false });
+  set({ touring: false, panel: false });
   goTo(to > CONTACT ? HELLO : Math.max(HELLO, to));
 };
 
@@ -45,7 +45,7 @@ export function Dock() {
         </p>
       )}
       <div>
-        <button className="play" data-tour aria-pressed={touring} onClick={() => useWorld.getState().set({ touring: !touring, tourEnd: null })}>
+        <button className="auto" data-tour aria-pressed={touring} onClick={() => useWorld.getState().set({ touring: !touring, tourEnd: null })}>
           {touring ? "Stop" : "Play it for me"}
         </button>
         <button className="back" disabled={chapter === HELLO} aria-label="Previous section" onClick={() => step(-1)}>
