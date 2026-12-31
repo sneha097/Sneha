@@ -1,7 +1,8 @@
-@font-face { font-family: "Anek Latin Variable"; src: url(/fonts/anek-latin.woff2) format("woff2"); font-weight: 100 800; font-stretch: 75% 125%; font-display: swap; }
-@font-face { font-family: Kalam; src: url(/fonts/kalam.woff2) format("woff2"); font-weight: 700; font-display: swap; }
-/* the stand-in while the real font loads, matched in size so nothing jumps */
-@font-face { font-family: "Anek Stand-in"; src: local("Arial"), local("Roboto"); size-adjust: 94%; }
+/* Swap a font here and nowhere else: the page and the 3D both ask for "Desk" and "Marker" */
+@font-face { font-family:"Desk";src:url(/fonts/rubik.woff2) format("woff2");font-weight:300 900;font-display:swap;size-adjust:92.7%;ascent-override:97.1%;descent-override:21.6%;line-gap-override:0%}
+@font-face { font-family:"Marker";src:url(/fonts/shantell-sans.woff2) format("woff2");font-weight:300 800;font-display:swap;size-adjust:96.1%;ascent-override:93.7%;descent-override:20.8%;line-gap-override:0%}
+/* the stand-in while the real font loads, close in size so nothing jumps */
+@font-face { font-family: "Desk Stand-in"; src: local("Arial"), local("Roboto"); size-adjust: 97%; ascent-override: 92.8%; descent-override: 20.6%; line-gap-override: 0%; }
 :root {
   --ink: #1d2430;
   --paper: #fffdf6;
@@ -17,7 +18,7 @@
   --good: #63e6a4;
   --scrim: 8, 12, 30;
   --shade: 0 18px 40px -16px #000000b3, 0 0 0 1px #f8f1e21f;
-  --font: "Anek Latin Variable", "Anek Stand-in", system-ui, sans-serif;
+  --font: "Desk", "Desk Stand-in", system-ui, sans-serif;
 }
 /* Chai break, and the plain page */
 [data-mode="day"], .plain {
@@ -37,6 +38,7 @@ html { scrollbar-width: none; }
 html::-webkit-scrollbar { display: none; }
 body { margin: 0; background: #10182f; color: var(--text); font: 400 18px/1.4 var(--font); overflow-x: clip; }
 h1, h2, h3, p { margin: 0; }
+b, strong { font-weight: 700; }
 a { color: inherit; text-underline-offset: 3px; }
 button, input { font: inherit; color: inherit; }
 button { border: 0; background: none; padding: 0; cursor: pointer; }
@@ -205,7 +207,7 @@ header nav .plainlink { display: none; }
 .quick a { pointer-events: auto; font-weight: 600; }
 .mood { gap: 9px; margin-left: auto; margin-right: 8px; font-weight: 600; }
 .mood svg { margin-top: -4px; }
-.card h3 b { margin-left: 6px; color: var(--accent); }
+.card h3 b { margin-left: 6px; white-space: nowrap; color: var(--accent); }
 .plain ul { margin: 6px 0; padding-left: 22px; }
 .proof { margin-top: 0; }
 .card .run { background: var(--red); border-color: var(--red); color: #fff; }
@@ -267,7 +269,7 @@ header nav .plainlink { display: none; }
   .play { margin-inline: -6px; }
   .snehai input { font-size: 16px; padding-inline: 9px; }
 }
-@media (max-width: 1020px) {
+@media (max-width: 1080px) {
   .burger { display: inline-flex; pointer-events: auto; }
   header nav { position: absolute; right: 12px; top: 64px; display: none; flex-direction: column; min-width: 220px; box-shadow: var(--shade); }
   header nav[data-open="true"] { display: flex; }

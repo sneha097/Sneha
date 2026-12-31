@@ -1,6 +1,6 @@
 import * as THREE from "three";
 
-const FAMILY = '"Anek Latin Variable", "Anek Latin", Arial, sans-serif';
+const FAMILY = 'Desk, Arial, sans-serif';
 
 export const ink = "#23262c";
 export const paper = "#fff6e6";
@@ -13,12 +13,12 @@ export const colors = {
 } as const;
 export const textOn = (c: string) => (c === colors.cream || c === colors.mustard ? ink : paper);
 
-const HAND = 'Kalam, "Segoe Print", cursive';
+const HAND = 'Marker, "Segoe Print", cursive';
 
 /** Wait for the site fonts before drawing letters, but never hold the page for them. */
 export const fontReady = () =>
   Promise.race([
-    Promise.all([document.fonts.load(`700 80px ${FAMILY}`), document.fonts.load("700 40px Kalam")]).catch(() => undefined),
+    Promise.all([document.fonts.load(`700 80px ${FAMILY}`), document.fonts.load("700 40px Marker")]).catch(() => undefined),
     new Promise((r) => setTimeout(r, 1800)),
   ]);
 

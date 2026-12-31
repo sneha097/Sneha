@@ -12,7 +12,7 @@ import { CORK_X, DIVA_X, MAIL_X, PROOF_X, STAIRS, WASTE_X, WORK_X } from "./layo
 import { blobTexture, canvasTexture, colors, ink, noteTexture } from "./paint";
 import { seeded } from "./shapes";
 
-const SANS = '"Anek Latin Variable", Arial, sans-serif';
+const SANS = 'Desk, Arial, sans-serif';
 /** progress through a chapter: 0 before it, 1 after it */
 const through = (c: number) => (live.chapter < c ? 0 : live.chapter > c ? 1 : live.local);
 
@@ -137,7 +137,7 @@ function Corkboard() {
       }),
     [],
   );
-  const cards = useMemo(() => projects.map((p, i) => noteTexture(`${i + 1}. ${p.name}`, 1.5, 1.35, ["#ffe36a", "#a9dccb", "#ffb56b", "#fffdf4"][i], 0.2)), []);
+  const cards = useMemo(() => projects.map((p, i) => noteTexture(`${i + 1}. ${p.name}`, 1.5, 1.35, ["#ffe36a", "#a9dccb", "#ffb56b", "#fffdf4"][i], 0.165)), []);
   return (
     <group position={[0, 0, -2.6]}>
       <Block size={[7.3, 4.3, 0.2]} at={[0, 2.85, -0.05]} color="#7a4520" rough={0.6} r={0.08} />
