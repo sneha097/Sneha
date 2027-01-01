@@ -1,13 +1,14 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { certificates, links, profile, studies } from "@/content/profile";
+import { skills } from "@/content/skills";
 import { early } from "@/lib/mode";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
   metadataBase: new URL(site),
   title: "Sneha Singh, software engineer",
-  description: "Software engineer in Pune. Walk across her desk to see her skills, experience, education and projects.",
+  description: "Full-stack software engineer in Pune, at Infosys. Java, Spring Boot, React, Next.js, TypeScript and Postgres. Walk across her desk to see what she has built.",
   openGraph: { type: "website", siteName: profile.name },
   twitter: { card: "summary_large_image" },
 };
@@ -21,6 +22,8 @@ const person = {
   jobTitle: "System Engineer",
   worksFor: { "@type": "Organization", name: "Infosys" },
   url: site,
+  address: { "@type": "PostalAddress", addressLocality: "Pune", addressCountry: "IN" },
+  knowsAbout: skills.map((s) => s.name),
   alumniOf: studies[2].place,
   hasCredential: certificates,
   sameAs: [links.github, links.linkedin],

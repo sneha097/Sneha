@@ -12,6 +12,12 @@ export const links = {
 export const profile = {
   name: "Sneha Singh",
   role: "System Engineer at Infosys, Pune",
+  /**
+   * The role you want and when you can start, like "Open to full-stack roles, remote or in Pune".
+   * Shown on the desk, the one-page version and the contact card, and told to Sneh-AI.
+   * Empty means nothing is shown. Remember that your employer can read it too.
+   */
+  openTo: "",
   /** what search engines and screen readers get */
   headline: "Hi, I'm Sneha, a software engineer in Pune.",
   /** the landing page. The greeting stays, the second line changes, and `note` lands on the chai glass */
@@ -103,17 +109,34 @@ export const jobs = [
     title: "System Engineer",
     place: "Infosys, Pune",
     when: "August 2025 to now",
+    since: "2025-08",
     page: ["AUG", "2025", "Infosys"],
-    what: "Backend services and data workflows in Java, SQL and Python. Full-stack features in React and Spring Boot, contributing to 35+ REST endpoints.",
+    did: [
+      "Backend services and data workflows in Java, SQL and Python",
+      "Full-stack features in React and Spring Boot",
+      "Contributed to 35+ REST endpoints",
+    ],
   },
   {
     title: "Backend Developer Intern",
     place: "Lenstrack, Noida",
     when: "July to August 2025",
     page: ["JUL", "2025", "Lenstrack"],
-    what: "Services in Node.js, Express and MongoDB, with login and role-based access. Worked with the frontend team to connect 15+ APIs.",
+    did: [
+      "Services in Node.js, Express and MongoDB",
+      "Login and role-based access",
+      "Connected 15+ APIs with the frontend team",
+    ],
   },
 ] as const;
+
+/** "1 year and 5 months", counted from the month she started at Infosys. */
+export function experience(today = new Date()) {
+  const [year, month] = jobs[0].since.split("-").map(Number);
+  const months = (today.getFullYear() - year) * 12 + today.getMonth() + 1 - month;
+  const say = (n: number, word: string) => (n ? `${n} ${word}${n > 1 ? "s" : ""}` : "");
+  return [say(Math.floor(months / 12), "year"), say(months % 12, "month")].filter(Boolean).join(" and ");
+}
 
 /** Oldest first, because she climbs them like stairs. */
 export const studies = [
@@ -122,7 +145,7 @@ export const studies = [
   { title: "B.Tech, Computer Science", place: "KIET Group of Institutions, AKTU", when: "2021 to 2025", score: "CGPA 8.3", spine: "B.TECH, CSE" },
 ] as const;
 
-export const certificates = ["AWS Cloud Practitioner", "Java Full Stack, Wipro"] as const;
+export const certificates = ["AWS Cloud Practitioner", "Wipro Java Full Stack"] as const;
 
 /** From the résumé. */
 export const wins = [

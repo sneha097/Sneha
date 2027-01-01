@@ -10,8 +10,8 @@ import { useWorld } from "@/lib/store";
 
 /** what to ask, sorted, so nobody has to think of a question */
 const ideas = [
-  { about: "Hiring her", ask: ["Why should we hire her?", "Where does she work?", "How do I reach her?"] },
-  { about: "Her work", ask: ["What has she built?", "Does she know Spring Boot?", "How does LIFE OS keep passwords safe?"] },
+  { about: "Hiring her", ask: ["Why should we hire her?", "How much experience does she have?", "How do I reach her?"] },
+  { about: "Her work", ask: ["What has she built?", "What was the hardest problem she solved?", "Does she know Spring Boot?", "How does LIFE OS keep passwords safe?"] },
   { about: "Play with the desk", ask: ["Dance!", "Make it morning", "Jump"] },
 ] as const;
 const pool = ideas.flatMap((i) => i.ask);

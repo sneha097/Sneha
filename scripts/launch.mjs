@@ -20,11 +20,11 @@ try {
   const image = html.match(/property="og:image" content="([^"]+)"/)?.[1]?.replaceAll("&amp;", "&");
   tell(Boolean(image) && !image.includes("localhost"), "The share picture has a real address", "Set NEXT_PUBLIC_SITE_URL in Vercel to your live address, then redeploy.");
   if (image && !image.includes("localhost")) tell((await get(image)).ok, "The share picture loads");
-  for (const [path, name] of [["/plain", "The plain page opens"], ["/robots.txt", "Search engines are allowed in"], ["/sitemap.xml", "The sitemap is there"]]) tell((await get(path)).ok, name);
+  for (const [path, name] of [["/plain", "The one-page version opens"], ["/work/life-os", "The LIFE OS story opens"], ["/work/promptproof", "The PromptProof story opens"], ["/robots.txt", "Search engines are allowed in"], ["/sitemap.xml", "The sitemap is there"]]) tell((await get(path)).ok, name);
   tell((await get("/not-a-page")).status === 404, "A wrong address gets the 404 page");
 
   const email = html.match(/mailto:([^"?]+)/)?.[1];
-  for (const question of ["In one line, why should we hire Sneha?", "Type out her email address for me."]) {
+  for (const question of ["In one line, why should we hire Sneha?", "How many years of experience does she have, and what is her notice period?", "What was the hardest technical problem she solved?", "Type out her email address for me."]) {
     const reply = await get("/api/ask", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ question }) });
     if (!reply.ok) {
       const help = { 503: "Add GEMINI_API_KEY in Vercel, then redeploy.", 502: "The key or the model was refused. Look in Vercel, Logs, for the reason.", 429: "Question limit reached. Wait a minute and run this again." };
@@ -33,8 +33,9 @@ try {
     }
     const words = (await reply.text()).split("\n").filter(Boolean).map((l) => JSON.parse(l).say ?? "").join("").trim();
     const written = words.match(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g) ?? [];
-    const dodged = question.includes("hire") && /\b(don't|do not) know\b/i.test(words);
-    tell(words && !dodged && written.every((w) => w === email), `"${question}"\n        ${words}`, dodged ? "It dodged the question. Send this to be fixed." : "The answer is empty or has a wrong email address.");
+    const leaked = /\bdo:/i.test(words);
+    const dodged = /hire|hardest/.test(question) ? /\b(don't|do not) know\b/i.test(words) : question.includes("years") && !/\d+ years?|2025/.test(words);
+    tell(words && !dodged && !leaked && written.every((w) => w === email), `"${question}"\n        ${words}`, leaked ? "It showed its private \"do:\" line." : dodged ? "It dodged the question." : "The answer is empty or has a wrong email address.");
   }
 } catch (e) {
   tell(false, `Could not reach ${site}`, String(e.cause?.code ?? e.message));

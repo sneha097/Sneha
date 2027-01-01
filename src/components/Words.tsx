@@ -4,8 +4,10 @@ import { chapters, CONTACT, DIVA, HELLO, isProject, KEYS, LIFE, PROJECTS, PROOF,
 import { stations } from "@/content/lifeos";
 import { certificates, jobs, links, profile, projects, studies, wins } from "@/content/profile";
 import { ROW, rows, skills } from "@/content/skills";
+import { storyOf } from "@/content/work";
 import { goTo } from "@/lib/scroll";
 import { useWorld } from "@/lib/store";
+import { CopyEmail } from "./buttons";
 import { Breathe, Judge, KeepIt, Sort } from "./play";
 
 const numberOf = (id: string) => chapters.findIndex((c) => c.id === id);
@@ -42,7 +44,8 @@ export function Words() {
           <b key={line}>{profile.lines[line].say}</b>
         </p>
         <p>{profile.intro}</p>
-        <p className="quick"><a href="/plain">In a hurry? Everything on one page</a></p>
+        {profile.openTo && <p>{profile.openTo}</p>}
+        <p className="quick"><a className="label" href="/plain">Short on time? See it on one page</a></p>
       </div>
 
       {flat ? (
@@ -67,7 +70,7 @@ export function Words() {
           <article key={j.place} data-now={part === i}>
             <h2>{j.title}</h2>
             <h3>{j.place} <span>{j.when}</span></h3>
-            <p>{j.what}</p>
+            <ul className="facts">{j.did.map((d) => <li key={d}>{d}</li>)}</ul>
           </article>
         ))}
       </Card>
@@ -118,11 +121,13 @@ export function Words() {
               </details>
             )}
             <p className="stack">{p.stack.join(" · ")}</p>
-            <p className="links">
-              {p.live && <a className="solid" href={p.live} target="_blank" rel="noopener">Open {p.name}</a>}
-              <a className={p.live ? "" : "solid"} href={p.code} target="_blank" rel="noopener">Read the code</a>
-            </p>
             {p.tip && <p className="tip">{p.tip}</p>}
+            {/* pinned to the bottom of the card, so nobody has to scroll to find the way in */}
+            <p className="links pinned">
+              {p.live && <a className="solid" href={p.live} target="_blank" rel="noopener">Live site<span className="sr"> of {p.name}</span></a>}
+              {storyOf(p.id) && <a href={`/work/${p.id}`}>How I built it</a>}
+              <a className={p.live ? "" : "solid"} href={p.code} target="_blank" rel="noopener">{p.live ? "Code" : "Read the code"}</a>
+            </p>
           </Card>
         );
       })}
@@ -141,12 +146,14 @@ export function Words() {
       <Card on={chapter === CONTACT} label="Contact">
         <h2>Let&apos;s talk.</h2>
         <p>Hiring, building something, or just curious how the keys work? Write to me.</p>
+        {profile.openTo && <p><b>{profile.openTo}</b></p>}
         <p className="links">
           <a className="solid" href={`mailto:${links.email}`}>{links.email}</a>
+          <CopyEmail />
           <a href={links.linkedin} target="_blank" rel="noopener">LinkedIn</a>
           <a href={links.github} target="_blank" rel="noopener">GitHub</a>
           <a href={links.resume} target="_blank" rel="noopener">Résumé</a>
-          <a href={links.source} target="_blank" rel="noopener">Code of this site</a>
+          <a href="/work/this-desk">How this desk works</a>
         </p>
       </Card>
     </>

@@ -1,5 +1,6 @@
 import { chapters } from "@/content/chapters";
 import { links, projects } from "@/content/profile";
+import { stories } from "@/content/work";
 import { skills } from "@/content/skills";
 
 export const lights = ["morning", "afternoon", "evening", "night"] as const;
@@ -19,6 +20,7 @@ export const places: Record<string, number> = Object.fromEntries(chapters.map((c
 
 export const doors: Record<string, { label: string; href: string }> = {
   ...Object.fromEntries(projects.map((p) => [p.id, p.live ? { label: `Open ${p.name}`, href: p.live } : { label: `See the code of ${p.name}`, href: p.code }])),
+  ...Object.fromEntries(stories.map((s) => [`${s.id}-story`, { label: `How I built ${s.name}`.replace("I built This", "this").replace("this desk", "this desk works"), href: `/work/${s.id}` }])),
   resume: { label: "Open the résumé", href: links.resume },
   email: { label: "Write to her", href: `mailto:${links.email}` },
   linkedin: { label: "Open LinkedIn", href: links.linkedin },

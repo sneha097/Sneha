@@ -1,4 +1,5 @@
-import { certificates, jobs, links, projects, studies, wins } from "@/content/profile";
+import { certificates, experience, jobs, links, profile, projects, studies, wins } from "@/content/profile";
+import { stories } from "@/content/work";
 import { ROW, rows, skills } from "@/content/skills";
 import { chapters, CONTACT, HELLO, KEYS, PROJECTS, STUDY, WORK } from "@/content/chapters";
 
@@ -30,7 +31,15 @@ const entries: Entry[] = [
     list: jobs.map((j) => ({ title: `${j.title}, ${j.place}`, note: j.when })),
     chapter: WORK,
   },
-  { words: "intern internship lenstrack noida", text: `${jobs[1].title} at ${jobs[1].place}. ${jobs[1].what}`, chapter: WORK },
+  { words: "years year much long experience total many", text: `${experience()} full-time at ${jobs[0].place}, since August 2025, after an internship at ${jobs[1].place}.`, chapter: WORK },
+  {
+    words: "hardest hard toughest difficult biggest technical problem problems challenge challenges solved solve mistake bug learned learnt",
+    text: "Three things that went wrong, and what she did.",
+    list: stories.map((s) => ({ title: s.lesson.title, note: `${s.name}. ${s.lesson.text.split(". ").slice(0, 2).join(". ")}.`.replace("..", ".") })),
+    link: { label: "Read the whole story", href: "/work/life-os" },
+  },
+  ...(profile.openTo ? [{ words: "open remote available availability looking notice relocate roles role hybrid", text: profile.openTo, chapter: CONTACT, link: { label: "Write to her", href: `mailto:${links.email}` } }] : []),
+  { words: "intern internship lenstrack noida", text: `${jobs[1].title} at ${jobs[1].place}. ${jobs[1].did.join(". ")}.`, chapter: WORK },
   { words: "college degree study studied education kiet btech graduate cgpa school marks qualification", text: "B.Tech in Computer Science, finished in 2025.", list: [...studies].reverse().map((e) => ({ title: `${e.title}, ${e.score}`, note: `${e.place}, ${e.when}` })), chapter: STUDY },
   { words: "certificate certified certification aws wipro", text: "She holds two.", list: certificates.map((title) => ({ title })) },
   { words: "hackathon hackathons award awards win wins won achievement achievements prize rank contest", text: "A few she is proud of.", list: wins.map((title) => ({ title })), chapter: STUDY },

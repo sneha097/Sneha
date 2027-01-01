@@ -34,6 +34,6 @@ export const ROW = 5;
 export const rows = [
   { name: "Frontend", line: "What you see" },
   { name: "Backend", line: "What makes it work" },
-  { name: "Data", line: "Where it's kept" },
+  { name: "Data and APIs", line: "Where it's kept" },
   { name: "Cloud and tools", line: "How it ships" },
 ] as const;

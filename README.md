@@ -29,6 +29,13 @@ The desk has two moods, Night shift and Chai break. Night is the default, and th
 
 The words don't wait for the 3D, and without WebGL every section still works over a picture of the desk.
 
+## The pages without 3D
+
+- `/plain` has everything on one page, in the order a recruiter looks for it. "Save as PDF" prints it cleanly
+- `/work/life-os`, `/work/promptproof` and `/work/this-desk` tell the long story: the problem, the decisions, what they cost and what went wrong. The words are in `src/content/work.ts`
+
+Set `openTo` in `src/content/profile.ts` to say what role you want. It then shows everywhere, and Sneh-AI knows it too.
+
 ## Inside LIFE OS
 
 Try a note on the card, then follow it through the keyhole. `src/lib/almirah.ts` sorts it with a small copy of the idea behind LIFE OS's rules. It runs in the browser and saves nothing.
@@ -54,7 +61,7 @@ Try a note on the card, then follow it through the keyhole. `src/lib/almirah.ts`
 2. Questions it fully understands are answered from `src/content`, also in the browser
 3. The rest go to `/api/ask`, which streams an answer from Gemini
 
-The model can also move the desk. It writes actions on its first line, and only the ones listed in `src/lib/actions.ts` do anything. Any email address it writes is replaced with the real one before a visitor sees it. The key stays on the server, questions are limited per visitor and per day, and if the AI is slow or down the browser answers instead.
+The model can also move the desk. It writes actions on a line of their own, which visitors never see, and only the ones listed in `src/lib/actions.ts` do anything. Any email address it writes is replaced with the real one before a visitor sees it. The key stays on the server, questions are limited per visitor and per day, and if the AI is slow or down the browser answers instead.
 
 Copy `.env.example` to `.env.local` and add `GEMINI_API_KEY` to switch it on.
 

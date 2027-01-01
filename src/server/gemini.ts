@@ -11,7 +11,7 @@ export async function* gemini(question: string, history: Turn[], signal: AbortSi
     method: "POST",
     headers: { "content-type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY! },
     body: JSON.stringify({
-      systemInstruction: { parts: [{ text: brief }] },
+      systemInstruction: { parts: [{ text: brief() }] },
       contents: [...history.flatMap((t) => [say("user", t.q), say("model", t.a)]), say("user", question)],
       generationConfig: { maxOutputTokens: 800 },
     }),
@@ -37,28 +37,39 @@ export async function* gemini(question: string, history: Turn[], signal: AbortSi
 
 export type Piece = { do: Action[] } | { say: string };
 
-/** Splits the "do:" line from the answer, without waiting for the whole answer. */
+const order = /^[\s*`]*do:/i;
+/** could these letters still turn into "do:"? */
+const maybe = (s: string) => "do:".startsWith(s.replace(/[\s*`]/g, "").toLowerCase());
+
+/**
+ * Splits the "do:" lines from the answer, without waiting for the whole answer.
+ * The model is told to put them first but sometimes puts them last, so every
+ * line is checked. Visitors must never see one.
+ */
 export async function* split(words: AsyncIterable<string>): AsyncGenerator<Piece> {
-  let head: string | null = "";
+  let line = "";
+  let spoke = false;
+  let open = false; // this line has been recognised as words, and is passing through
   for await (const w of words) {
-    if (head === null) {
-      yield { say: w };
-      continue;
-    }
-    head = (head + w).trimStart();
-    const start = head.slice(0, 3).toLowerCase();
-    if (!"do:".startsWith(start)) {
-      yield { say: head };
-      head = null;
-    } else if (start === "do:" && head.includes("\n")) {
-      const end = head.indexOf("\n");
-      yield { do: readActions(head.slice(3, end)) };
-      const after = head.slice(end + 1).trimStart();
-      if (after) yield { say: after };
-      head = null;
+    for (const bit of w.split(/(?<=\n)/)) {
+      line += bit;
+      const ended = line.endsWith("\n");
+      if (!open && order.test(line)) {
+        if (!ended) continue;
+        yield { do: readActions(line.replace(order, "").replace(/[*`]/g, "")) };
+        line = "";
+        continue;
+      }
+      if (!open && !ended && maybe(line)) continue;
+      if (line.trim() || spoke) {
+        spoke = true;
+        yield { say: line };
+      }
+      line = "";
+      open = !ended;
     }
   }
-  if (head) yield head.toLowerCase().startsWith("do:") ? { do: readActions(head.slice(3)) } : { say: head };
+  if (line.trim()) yield !open && order.test(line) ? { do: readActions(line.replace(order, "").replace(/[*`]/g, "")) } : { say: line };
 }
 
 const address = /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g;
