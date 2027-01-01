@@ -55,6 +55,7 @@ export async function POST(req: Request) {
     return new Response(stream, { headers: { "content-type": "application/x-ndjson; charset=utf-8", "cache-control": "no-store" } });
   } catch (e) {
     console.error("Sneh-AI could not answer:", e);
-    return no(502, "The AI did not answer.");
+    // The number helps the launch check say what is wrong. It gives nothing away.
+    return no(502, `The AI did not answer. ${/^Error: (Gemini said \d+)/.exec(String(e))?.[1] ?? "It took too long"}.`);
   }
 }

@@ -7,7 +7,7 @@ import { brief } from "./brief";
 export async function* gemini(question: string, history: Turn[], signal: AbortSignal): AsyncGenerator<string> {
   const model = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
   const say = (role: "user" | "model", text: string) => ({ role, parts: [{ text }] });
-  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse`, {
+  const ask = () => fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse`, {
     method: "POST",
     headers: { "content-type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY! },
     body: JSON.stringify({
@@ -17,6 +17,15 @@ export async function* gemini(question: string, history: Turn[], signal: AbortSi
     }),
     signal,
   });
+  let res = await ask();
+  // Gemini is sometimes too busy for a moment. Nothing has been shown yet, so try again quietly.
+  for (const pause of [500, 1500]) {
+    if (![429, 500, 502, 503, 504].includes(res.status)) break;
+    await res.body?.cancel();
+    await new Promise((done) => setTimeout(done, pause));
+    signal.throwIfAborted();
+    res = await ask();
+  }
   if (!res.ok || !res.body) throw new Error(`Gemini said ${res.status}: ${(await res.text()).slice(0, 300)}`);
 
   const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();

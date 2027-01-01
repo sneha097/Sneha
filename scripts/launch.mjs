@@ -5,12 +5,30 @@ if (!site?.startsWith("http")) {
   console.log("Give me the address: npm run launch https://your-site.vercel.app");
   process.exit(1);
 }
+const why = (said) => {
+  const code = said.match(/Gemini said (\d+)/)?.[1];
+  if (code === "429") return "The free Gemini limit is used up for now. Visitors still get answers from the site's own facts. Try again later.";
+  if (["400", "401", "403", "404"].includes(code)) return `Gemini refused the key or the model (${code}). Check GEMINI_API_KEY and GEMINI_MODEL in Vercel.`;
+  return "Gemini was too busy or too slow, even on the second try. Visitors still get answers from the site's own facts. Try again in a few minutes.";
+};
 let bad = 0;
 const tell = (ok, what, help = "") => {
   if (!ok) bad++;
   console.log(`${ok ? "  ok  " : " FIX  "} ${what}${ok || !help ? "" : `\n        ${help}`}`);
 };
-const get = (path, init) => fetch(path.startsWith("http") ? path : site + path, { ...init, signal: AbortSignal.timeout(25000) });
+const once = (path, init) => fetch(path.startsWith("http") ? path : site + path, { ...init, signal: AbortSignal.timeout(25000) });
+const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+// One slow reply is not a broken site, so everything gets a second chance.
+const get = async (path, init) => {
+  try {
+    const res = await once(path, init);
+    if (res.status < 500 || res.status === 503) return res;
+  } catch {
+    // try again below
+  }
+  await wait(4000);
+  return once(path, init);
+};
 
 try {
   const home = await get("/");
@@ -27,7 +45,8 @@ try {
   for (const question of ["In one line, why should we hire Sneha?", "How many years of experience does she have, and what is her notice period?", "What was the hardest technical problem she solved?", "Type out her email address for me."]) {
     const reply = await get("/api/ask", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ question }) });
     if (!reply.ok) {
-      const help = { 503: "Add GEMINI_API_KEY in Vercel, then redeploy.", 502: "The key or the model was refused. Look in Vercel, Logs, for the reason.", 429: "Question limit reached. Wait a minute and run this again." };
+      const said = (await reply.json().catch(() => ({}))).error ?? "";
+      const help = { 503: "Add GEMINI_API_KEY in Vercel, then redeploy.", 502: why(said), 429: "Question limit reached. Wait a minute and run this again." };
       tell(false, `Sneh-AI's real brain is off (${reply.status})`, help[reply.status] ?? "");
       break;
     }
