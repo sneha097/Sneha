@@ -1,6 +1,6 @@
 import { doors, lights, moves, places } from "@/lib/actions";
 import { certificates, experience, jobs, profile, projects, studies, wins } from "@/content/profile";
-import { skills } from "@/content/skills";
+import { more, skills } from "@/content/skills";
 import { stories } from "@/content/work";
 
 /**
@@ -62,7 +62,9 @@ ${stories.map((s) => `- ${s.name}: ${s.choices.map((c) => `${c.title}: ${c.why}`
 Skills and where she used them:
 ${skills.map((s) => `- ${s.name}: ${s.usedIn}`).join("\n")}
 
-Certificates: ${certificates.join(", ")}.
+Also knows: ${more.join(", ")}.
+
+Certificates, all for finished courses. The AWS ones are training, not the AWS certification exam: ${certificates.map((c) => `${c.name} (${c.when})`).join(", ")}.
 Achievements: ${wins.join(". ")}.
 
 This website: Next.js, TypeScript, Three.js with React Three Fiber, and you, running on Gemini. Simple questions are answered in the browser without any AI.`;

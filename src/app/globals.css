@@ -283,6 +283,7 @@ header nav .plainlink { display: none; }
   .card h2 { font-size: 23px; }
   .card article { margin-left: -18px; padding: 5px 0 5px 14px; }
   .card article h2 { font-size: 19px; }
+  .card article[data-now="false"] .facts { display: none; }
   .card p, .card h3 { font-size: 16px; line-height: 1.33; }
   .tag { font-size: 15px; }
   .words { left: 18px; right: 18px; bottom: 92px; }

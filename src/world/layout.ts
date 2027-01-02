@@ -18,9 +18,11 @@ export const FILM_END = 5.7;
 const KEY_W = 2.42;
 const KEY_D = 1.62;
 export const KEY_H = 0.62;
-export const BOARD = { x: 20.4, z: -1.75, w: ROW * KEY_W + 0.5, d: 4 * KEY_D + 0.45 };
+const ROWS = Math.ceil(skills.length / ROW);
+/** The front edge stays where it is. More rows make the board grow towards the books. */
+export const BOARD = { x: 20.4, z: 1.49 - (ROWS / 2) * KEY_D, w: ROW * KEY_W + 0.5, d: ROWS * KEY_D + 0.45 };
 
-const palette = [colors.red, colors.mustard, colors.teal, colors.navy];
+const palette = [colors.red, colors.mustard, colors.teal, colors.navy, colors.plum];
 
 /** Skill keys in running order. Every second row runs back the other way. */
 export const RUNWAY = skills.map((skill, i) => {
@@ -30,10 +32,10 @@ export const RUNWAY = skills.map((skill, i) => {
   return {
     ...skill,
     x: BOARD.x + (column - (ROW - 1) / 2) * KEY_W,
-    z: BOARD.z + (row - 1.5) * KEY_D,
+    z: BOARD.z + (row - (ROWS - 1) / 2) * KEY_D,
     w: KEY_W - 0.1,
     d: KEY_D - 0.1,
-    color: palette[row],
+    color: palette[row % palette.length],
   };
 });
 

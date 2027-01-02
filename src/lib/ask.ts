@@ -1,6 +1,6 @@
 import { certificates, experience, jobs, links, profile, projects, studies, wins } from "@/content/profile";
 import { stories } from "@/content/work";
-import { ROW, rows, skills } from "@/content/skills";
+import { more, ROW, rows, skills } from "@/content/skills";
 import { chapters, CONTACT, HELLO, KEYS, PROJECTS, STUDY, WORK } from "@/content/chapters";
 
 /** `list` is shown as neat rows under the answer */
@@ -39,9 +39,16 @@ const entries: Entry[] = [
     link: { label: "Read the whole story", href: "/work/life-os" },
   },
   ...(profile.openTo ? [{ words: "open remote available availability looking notice relocate roles role hybrid", text: profile.openTo, chapter: CONTACT, link: { label: "Write to her", href: `mailto:${links.email}` } }] : []),
+  {
+    words: "test testing tester qa sdet automation automate automated manual quality regression bug bugs defects selenium api",
+    text: "It is her day job at Infosys, and the idea behind PromptProof.",
+    list: jobs[0].did.map((title) => ({ title })),
+    chapter: WORK,
+  },
+  ...more.slice(0, 6).map((name) => ({ words: name, text: `Yes, ${name} is one of the tools on her résumé.`, link: { label: "Open the résumé", href: links.resume } })),
   { words: "intern internship lenstrack noida", text: `${jobs[1].title} at ${jobs[1].place}. ${jobs[1].did.join(". ")}.`, chapter: WORK },
   { words: "college degree study studied education kiet btech graduate cgpa school marks qualification", text: "B.Tech in Computer Science, finished in 2025.", list: [...studies].reverse().map((e) => ({ title: `${e.title}, ${e.score}`, note: `${e.place}, ${e.when}` })), chapter: STUDY },
-  { words: "certificate certified certification aws wipro", text: "She holds two.", list: certificates.map((title) => ({ title })) },
+  { words: "certificate certificates certified certification aws wipro course courses", text: "Three, all for finished courses.", list: certificates.map((c) => ({ title: c.name, note: c.when })), link: { label: "See them on one page", href: "/plain" } },
   { words: "hackathon hackathons award awards win wins won achievement achievements prize rank contest", text: "A few she is proud of.", list: wins.map((title) => ({ title })), chapter: STUDY },
   {
     words: "skill skills stack tech technology technologies language languages tools",
@@ -51,11 +58,16 @@ const entries: Entry[] = [
   },
   { words: "contact email hire hiring reach talk mail interview call connect linkedin", text: `Write to her at ${links.email}. She likes hearing from people building things.`, chapter: CONTACT, link: { label: "Write to her", href: `mailto:${links.email}` } },
   { words: "resume cv pdf download", text: "Here you go.", link: { label: "Open the résumé", href: links.resume } },
-  { words: "who sneha about herself introduce hello hi hey", text: "Sneha is a software engineer in Pune. By day she works at Infosys. After that she builds whole products of her own, from the database to the last button.", chapter: HELLO },
+  { words: "who sneha about herself introduce hello hi hey", text: "Sneha is a software engineer in Pune. By day she automates tests at Infosys. After that she builds whole products of her own, from the database to the last button.", chapter: HELLO },
   { words: "password passwords safe secure security encrypt encrypted keep locker life os", text: "Passwords are scrambled on your own phone before they are saved, with a key made from your passphrase. The server only ever holds the scrambled version, and no AI sees them.", chapter: chapters.findIndex((c) => c.id === "life-os"), link: { label: "Open LIFE OS", href: projects[0].live! } },
   { words: "chai tea coffee", text: "Chai. The glass on this desk is not decoration, it is equipment." },
   { words: "live lives location city pune based remote", text: "She is based in Pune, India." },
-  ...skills.map((s, i) => ({ words: s.name, text: `${s.name}: she has used it in ${s.usedIn}.`.replace("used it in my", "it from her"), chapter: KEYS, skill: i })),
+  ...skills.map((s, i) => ({
+    words: s.name,
+    text: /^(\d|two)/.test(s.usedIn) ? `${s.name}: ${s.usedIn}.` : `${s.name}: she has used it in ${s.usedIn}.`.replace("in my", "in her").replace("the desk you're looking at", "this desk"),
+    chapter: KEYS,
+    skill: i,
+  })),
 ];
 
 const stop = new Set("a an and are at can did do does for from has have her how know knows i in is it me my of on or she show tell that the this to use used using was what where which with you your please about".split(" "));

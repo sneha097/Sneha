@@ -56,7 +56,7 @@ export function Words() {
         <div className="words skill" data-on={chapter === KEYS}>
           <p><i className="tag">Skills</i> {rows[row].line}</p>
           <strong key={skill}>{now.name}</strong>
-          <p>Used in {now.usedIn}</p>
+          <p>{/^\d|^two/.test(now.usedIn) ? "" : "Used in "}{now.usedIn.replace(/^two/, "Two")}</p>
           <div className="steps">
             {rows.map((r, i) => (
               <button key={r.name} aria-pressed={row === i} onClick={() => goTo(KEYS, (i * ROW + 0.4) / skills.length)}>{r.name}</button>
@@ -86,7 +86,7 @@ export function Words() {
           <h2>Also</h2>
           <ul className="facts">
             {wins.map((w) => <li key={w}>{w}</li>)}
-            <li>Certified: {certificates.join(" and ")}</li>
+            <li>Certificates: {certificates.map((c, i) => <span key={c.name}>{i > 0 && ", "}<a href={c.href} target="_blank" rel="noopener">{c.name}</a></span>)}</li>
           </ul>
         </div>
       </Card>

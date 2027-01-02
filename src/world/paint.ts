@@ -10,6 +10,7 @@ export const colors = {
   red: "#d7431c",
   mustard: "#f2a52a",
   navy: "#1d3a5c",
+  plum: "#7b2f55",
 } as const;
 export const textOn = (c: string) => (c === colors.cream || c === colors.mustard ? ink : paper);
 

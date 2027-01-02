@@ -80,8 +80,8 @@ export function Rig() {
     const walk: Shot = slim ? [x - 0.6, 2.6, 9, x + 1.2, 0.9, -1.5] : [x - 1.6, 2.5, 7.4, x + 1.7, 0.95, -1.8];
     const lean = clamp((x - BOARD.x) / (BOARD.w / 2), -1, 1);
     const board: Shot = slim
-      ? [mix(BOARD.x, x, 0.72), 9.6, 7.6, mix(BOARD.x, x, 0.78), 0, -0.9]
-      : [BOARD.x + lean * 1.7, 9.0, 8.5, BOARD.x + lean * 0.7 + 0.1, 0, -0.95];
+      ? [mix(BOARD.x, x, 0.72), 10.2, 7.6, mix(BOARD.x, x, 0.78), 0, -1.6]
+      : [BOARD.x - 1.2 + lean * 1.3, 11.5, 9.2, BOARD.x - 1.5 + lean * 0.5, 0, -2.15];
     const A = ALMIRAH.x;
     const almirah: Shot = slim ? [A, 2.3, 15.6, A, 0.7, -2] : [A - 2.2, 1.7, 9.6, A - 1.5, 2.75, -2.4];
     const hole: Shot = [KEYHOLE.x, KEYHOLE.y, KEYHOLE.z + 0.42, KEYHOLE.x, KEYHOLE.y, KEYHOLE.z - 2];

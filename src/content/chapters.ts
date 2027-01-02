@@ -4,7 +4,7 @@
  */
 export const chapters = [
   { id: "hello", title: "Home", length: 1.2, stop: 0 },
-  { id: "skills", title: "Skills", length: 4.5, stop: 0.01 },
+  { id: "skills", title: "Skills", length: 5.4, stop: 0.01 },
   { id: "experience", title: "Experience", length: 2, stop: 0.45 },
   { id: "education", title: "Education", length: 2.2, stop: 0.9 },
   { id: "projects", title: "Projects", length: 1.4, stop: 0.6 },

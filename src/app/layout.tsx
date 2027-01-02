@@ -8,7 +8,7 @@ import { site } from "@/lib/site";
 export const metadata: Metadata = {
   metadataBase: new URL(site),
   title: "Sneha Singh, software engineer",
-  description: "Full-stack software engineer in Pune, at Infosys. Java, Spring Boot, React, Next.js, TypeScript and Postgres. Walk across her desk to see what she has built.",
+  description: "Software engineer in Pune, in QA automation at Infosys. Selenium, REST Assured, Java, Spring Boot, React and Next.js. Walk across her desk to see what she has built.",
   openGraph: { type: "website", siteName: profile.name },
   twitter: { card: "summary_large_image" },
 };
@@ -19,13 +19,13 @@ const person = {
   "@context": "https://schema.org",
   "@type": "Person",
   name: profile.name,
-  jobTitle: "System Engineer",
+  jobTitle: "Systems Engineer, QA Automation",
   worksFor: { "@type": "Organization", name: "Infosys" },
   url: site,
   address: { "@type": "PostalAddress", addressLocality: "Pune", addressCountry: "IN" },
   knowsAbout: skills.map((s) => s.name),
   alumniOf: studies[2].place,
-  hasCredential: certificates,
+  hasCredential: certificates.map((c) => ({ "@type": "EducationalOccupationalCredential", name: c.name, url: c.href })),
   sameAs: [links.github, links.linkedin],
 };
 

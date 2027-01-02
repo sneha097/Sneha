@@ -2,13 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { CopyEmail, SavePdf } from "@/components/buttons";
 import { certificates, jobs, links, profile, projects, studies, wins } from "@/content/profile";
-import { ROW, rows, skills } from "@/content/skills";
+import { more, ROW, rows, skills } from "@/content/skills";
 import { storyOf } from "@/content/work";
 
 export const metadata: Metadata = {
   title: "Sneha Singh on one page",
   alternates: { canonical: "/plain" },
-  description: "Full-stack software engineer in Pune. Experience, projects, skills and education on one page, without the 3D desk.",
+  description: "Software engineer in Pune, in QA automation at Infosys. Experience, projects, skills and education on one page, without the 3D desk.",
 };
 
 const [degree, ...school] = [...studies].reverse();
@@ -24,8 +24,8 @@ export default function Plain() {
         <SavePdf />
       </p>
       <h1>{profile.name}</h1>
-      <p className="lead">{profile.role}</p>
-      <p>I build whole products: Java and Spring Boot, React and Next.js, Postgres, and AI that gets checked.{profile.openTo && <b> {profile.openTo}</b>}</p>
+      <p className="lead">{jobs[0].title} at {jobs[0].place}</p>
+      <p>I automate tests for a living, and build whole products of my own: Java and Spring Boot, React and Next.js, Postgres, and AI that gets checked.{profile.openTo && <b> {profile.openTo}</b>}</p>
       <p className="row">
         <a href={`mailto:${links.email}`}>{links.email}</a>
         <CopyEmail />
@@ -67,6 +67,7 @@ export default function Plain() {
         {rows.map((r, i) => (
           <div key={r.name}><dt>{r.name}</dt><dd>{skills.slice(i * ROW, (i + 1) * ROW).map((s) => s.name).join(", ")}</dd></div>
         ))}
+        <div><dt>Also</dt><dd>{more.join(", ")}</dd></div>
       </dl>
 
       <h2>Education</h2>
@@ -74,10 +75,12 @@ export default function Plain() {
       <p>{degree.place}</p>
       <p className="small">{school.map((e) => `${e.title}: ${e.score}`).join(". ")}.</p>
 
-      <h2>Also</h2>
+      <h2>Certificates</h2>
+      <ul>{certificates.map((c) => <li key={c.name}><a href={c.href}>{c.name}</a>, {c.when}</li>)}</ul>
+
+      <h2>Achievements</h2>
       <ul>
         {wins.map((w) => <li key={w}>{w}</li>)}
-        <li>Certified: {certificates.join(" and ")}</li>
       </ul>
     </main>
   );

@@ -1,7 +1,7 @@
 /** Facts about Sneha. Every page, the 3D world and Sneh-AI all read from here. */
 export const links = {
   resume:
-    "https://drive.google.com/file/d/1fgJsWTJXQWNUg9ZSA00cuSCIl0VkcV_6/view?usp=sharing",
+    "https://drive.google.com/file/d/1xpcVZyyIuHSFKqsuaSAxeQLlLl3Sv-5m/view?usp=sharing",
   email: "snehasinghaug09@gmail.com",
   github: "https://github.com/sneha097",
   linkedin: "https://www.linkedin.com/in/sneha-singh-b9b52723b/",
@@ -11,7 +11,7 @@ export const links = {
 
 export const profile = {
   name: "Sneha Singh",
-  role: "System Engineer at Infosys, Pune",
+  role: "QA Automation at Infosys, Pune",
   /**
    * The role you want and when you can start, like "Open to full-stack roles, remote or in Pune".
    * Shown on the desk, the one-page version and the contact card, and told to Sneh-AI.
@@ -29,7 +29,7 @@ export const profile = {
     { say: "Then there's chai.", note: "chai o'clock" },
   ],
   intro:
-    "I'm a software engineer at Infosys, Pune. I build whole products: Java and Spring Boot, React and Next.js, Postgres, and AI that gets checked. On this desk, I'm two centimetres tall.",
+    "By day I automate tests at Infosys, so broken releases don't get out. After that I build whole products: Java and Spring Boot, React and Next.js, Postgres, and AI that gets checked. On this desk, I'm two centimetres tall.",
 } as const;
 
 export type Project = {
@@ -62,6 +62,7 @@ export const projects: Project[] = [
       "My own rules read messages first. On a test set of 108 English and Hinglish lines, they get every one right without AI.",
       "Passwords and diary pages are encrypted on your device with AES-GCM. The server only stores scrambled bytes.",
       "Search matches words and meaning, and only answers from your own notes.",
+      "Groups share bills and settle up in a few payments. Every table checks who is allowed to read it.",
       "270 automated tests, including one that checks no user can read another's data.",
     ],
     tip: "No sign-up: press \"Explore with sample data\".",
@@ -106,26 +107,25 @@ export const projects: Project[] = [
 
 export const jobs = [
   {
-    title: "System Engineer",
+    title: "Systems Engineer, QA Automation",
     place: "Infosys, Pune",
     when: "August 2025 to now",
     since: "2025-08",
     page: ["AUG", "2025", "Infosys"],
     did: [
-      "Backend services and data workflows in Java, SQL and Python",
-      "Full-stack features in React and Spring Boot",
-      "Contributed to 35+ REST endpoints",
+      "Built an API test suite for 35+ REST endpoints in REST Assured and TestNG, and made it a release gate. Release cycles got 20% shorter",
+      "Automated 120+ UI scenarios in Selenium and Cucumber, run in parallel on BrowserStack. Manual regression work fell by 40%",
+      "Caught 50+ defects before production in Oracle E-Business Suite, checking screens against the records in Oracle SQL",
     ],
   },
   {
-    title: "Backend Developer Intern",
+    title: "Backend Development Intern",
     place: "Lenstrack, Noida",
     when: "July to August 2025",
     page: ["JUL", "2025", "Lenstrack"],
     did: [
-      "Services in Node.js, Express and MongoDB",
-      "Login and role-based access",
-      "Connected 15+ APIs with the frontend team",
+      "Shipped 10+ REST APIs in Node.js, Express and MongoDB",
+      "Secured them with JWT login and role-based access, and checked each one in Postman",
     ],
   },
 ] as const;
@@ -145,11 +145,16 @@ export const studies = [
   { title: "B.Tech, Computer Science", place: "KIET Group of Institutions, AKTU", when: "2021 to 2025", score: "CGPA 8.3", spine: "B.TECH, CSE" },
 ] as const;
 
-export const certificates = ["AWS Cloud Practitioner", "Wipro Java Full Stack"] as const;
+/** All three are for finished courses. The dates are the ones printed on the certificates. */
+export const certificates = [
+  { name: "Wipro TalentNext Java Full Stack", when: "2024", href: "https://drive.google.com/file/d/1B1rJEIufZbMgq_smJSCg5XiD06c6ktvr/view" },
+  { name: "AWS Cloud Practitioner Essentials", when: "August 2024", href: "https://drive.google.com/file/d/19w--yboqkCIpy0T_vV7E4kSf2iqMZBm9/view" },
+  { name: "AWS Academy Cloud Architecting", when: "April 2024", href: "https://drive.google.com/file/d/1uPUjI3xxgllRQgAlJys2-978sYF6JVfr/view" },
+] as const;
 
 /** From the résumé. */
 export const wins = [
-  "First place in 5+ hackathons",
+  "First place in 5+ hackathons, in health, sustainability and web development",
   "Rank 239 of 10,000+ in GeeksforGeeks Weekly Contest 163",
   "Led the web team at Kinesis Technical Society and mentored 20+ students",
 ] as const;
